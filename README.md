@@ -1,0 +1,109 @@
+# SnowRide
+
+**SnowRide** est un projet de **théorie des graphes** réalisé en **Java** dans le cadre du
+semestre 1 de la 2ᵉ année du cycle ingénieur (**ECE ING2**, 2026-2027).
+
+Le projet modélise un domaine skiable sous forme de graphe orienté pondéré afin d'étudier
+les déplacements des skieurs : circulation entre les points du domaine, remontées mécaniques,
+capacités, affluence et connexité.
+
+## Équipe
+
+| Membre |
+| --- |
+| Adam Fatah |
+| Ariel Marin |
+| Arthur Grand'homme |
+| Tommy Zhou |
+
+## Principe de modélisation
+
+Le domaine est représenté par un graphe orienté dont :
+
+- les **sommets** sont les points du domaine (front de neige, plateaux, cols, refuges…) ;
+- les **arcs** sont de deux natures :
+  - les **tronçons de piste**, parcourus dans le sens de la descente ;
+  - les **remontées mécaniques**, parcourues dans le sens de la montée, avec une capacité
+    exprimée en skieurs par heure.
+
+Chaque arc porte une distance (en mètres) et une durée (en minutes). Les altitudes des points
+permettent de vérifier la cohérence du sens de parcours : un tronçon ne peut pas monter et une
+remontée doit monter. Les infrastructures (salle hors-sac, sanitaires, poste de secours) sont
+rattachées à un point du domaine.
+
+Les fichiers de données décrivent également un **scénario d'affluence** : des demandes de
+déplacement origine → destination exprimées en skieurs par heure, utilisées pour l'étude
+des capacités et des flux.
+
+## Contenu du dépôt
+
+```
+SnowRide/
+├── src/        Code source Java du projet
+├── donnees/    Jeux de données du domaine (format texte)
+├── docs/       Livrables et documentation
+└── tests/      Tests du projet
+```
+
+### Jeux de données (`donnees/`)
+
+| Fichier | Description |
+| --- | --- |
+| `domaine1_col.txt` | Domaine fictif de 5 points (exemple du livrable 2) |
+| `domaine2_vallees.txt` | Domaine de 6 points avec capacités (prototype d'évolution) |
+| `domaine3_limites.txt` | Cas limites : remontée fermée, pistes parallèles, cul-de-sac |
+| `affluence_vallees_samedi.txt` | Scénario d'affluence associé à `domaine2_vallees.txt` |
+| `invalide_exemple.txt` | Fichier volontairement invalide pour tester la validation |
+
+### Format des fichiers
+
+Les fichiers sont en texte UTF-8, une instruction par ligne, champs séparés par `;`.
+Les lignes vides et celles commençant par `#` sont ignorées.
+
+```
+DOMAINE;nom
+POINT;id;nom;altitude(m);frontDeNeige;borne
+PISTE;nom;niveau;etat
+TRONCON;piste;origine;destination;distance(m);duree(min)
+REMONTEE;nom;type;origine;destination;distance(m);duree(min);capacite(skieurs/h);etat
+INFRA;nom;type;point;etat
+AFFLUENCE;nom
+DEMANDE;origine;destination;skieurs/h
+```
+
+- **Niveaux de piste** : `VERT`, `BLEU`, `ROUGE`, `NOIR`
+- **Types de remontée** : `TELESKI`, `TELESIEGE`, `TELECABINE`, `TELEPHERIQUE`
+- **Types d'infrastructure** : `SALLE_HORS_SAC`, `SANITAIRES`, `POSTE_SECOURS`, `AUTRE`
+- **États** : `ouverte`, `fermee`
+
+Règles de validation principales : identifiants de points uniques, niveaux et types connus,
+distance et durée strictement positives, pas de boucle sur un tronçon, tronçon descendant
+(ou plat uniquement sur une piste verte), remontée strictement montante.
+
+## Livrables
+
+| Livrable | Sujet | Emplacement |
+| --- | --- | --- |
+| Livrable 1 | Analyse des besoins | — |
+| Livrable 2 | Modèle conceptuel | — |
+| Livrable 3 | Données, validation et prototype | `docs/Fatah_Grandhomme_Marin_Zhou_Livrable3.pdf` |
+
+## Compilation et exécution
+
+Prérequis : un JDK 17 ou supérieur.
+
+```bash
+javac -d out $(find src -name "*.java")
+java -cp out Main
+```
+
+Sous Windows (PowerShell) :
+
+```powershell
+javac -d out (Get-ChildItem -Recurse src -Filter *.java).FullName
+java -cp out Main
+```
+
+## Licence
+
+Projet académique — ECE ING2, 2026-2027.

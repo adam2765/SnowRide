@@ -1,0 +1,12 @@
+# Fichiers compilés Java
+*.class
+out/
+
+# IDE IntelliJ IDEA
+.idea/
+*.iml
+
+# Divers
+*.log
+.DS_Store
+Thumbs.db

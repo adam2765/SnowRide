@@ -1,0 +1,23 @@
+# Domaine fictif de 6 points avec capacites (domaine du prototype d'evolution)
+DOMAINE;Domaine des Vallees
+POINT;V;Village;1200;oui;oui
+POINT;E;Hameau;1400;oui;non
+POINT;A;Mi-pente;1650;non;non
+POINT;B;Plateau;1950;non;non
+POINT;C;Pic Nord;2300;non;non
+POINT;D;Pic Sud;2200;non;non
+REMONTEE;TC1 Village;TELECABINE;V;A;2300;9;2400;ouverte
+REMONTEE;TS2 Hameau;TELESIEGE;E;A;1500;6;1200;ouverte
+REMONTEE;TS3 Plateau;TELESIEGE;A;B;1700;7;1800;ouverte
+REMONTEE;TSD4 Pic Nord;TELESIEGE;B;C;1900;8;1500;ouverte
+REMONTEE;TK5 Pic Sud;TELESKI;B;D;1100;6;1000;ouverte
+PISTE;Rouge Nord;ROUGE;ouverte
+TRONCON;Rouge Nord;C;B;1800;6
+PISTE;Bleue Sud;BLEU;ouverte
+TRONCON;Bleue Sud;D;B;1300;5
+PISTE;Bleue Plateau;BLEU;ouverte
+TRONCON;Bleue Plateau;B;A;2000;7
+PISTE;Verte Village;VERT;ouverte
+TRONCON;Verte Village;A;V;3200;9
+PISTE;Verte Hameau;VERT;ouverte
+TRONCON;Verte Hameau;A;E;1800;6

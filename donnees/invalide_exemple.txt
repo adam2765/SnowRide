@@ -1,0 +1,7 @@
+POINT;A;a;100;oui;oui
+POINT;B;b;200;non;non
+PISTE;p;BLEU;ouverte
+TRONCON;p;A;B;0;3
+TRONCON;p;A;Z;10;3
+REMONTEE;r;TELESKI;B;A;10;2;0;ouverte
+BIDULE;x

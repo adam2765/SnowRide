@@ -1,0 +1,16 @@
+# Domaine fictif de cas limites : remontee fermee, pistes paralleles, cul-de-sac
+DOMAINE;Domaine des Limites
+POINT;S;Station;1500;oui;oui
+POINT;M;Mi-hauteur;1800;non;non
+POINT;T;Tete;2000;non;non
+POINT;U;Vallon;1400;non;non
+REMONTEE;Telesiege de la Station;TELESIEGE;S;M;1500;6;1200;ouverte
+REMONTEE;Teleski de la Tete;TELESKI;M;T;800;5;600;fermee
+PISTE;Rouge de la Tete;ROUGE;ouverte
+TRONCON;Rouge de la Tete;T;M;1200;4
+PISTE;Bleue du Retour;BLEU;ouverte
+TRONCON;Bleue du Retour;M;S;1600;5
+PISTE;Rouge du Retour;ROUGE;ouverte
+TRONCON;Rouge du Retour;M;S;1500;3
+PISTE;Noire du Vallon;NOIR;ouverte
+TRONCON;Noire du Vallon;M;U;900;3

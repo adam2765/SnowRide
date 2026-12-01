@@ -1,0 +1,7 @@
+# Scenario d'affluence pour domaine2_vallees.txt : 2100 skieurs/h vers les sommets
+# DEMANDE;origine;destination;skieurs/h
+AFFLUENCE;Samedi matin
+DEMANDE;V;C;800
+DEMANDE;V;D;600
+DEMANDE;E;C;400
+DEMANDE;E;D;300
