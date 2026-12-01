@@ -86,7 +86,10 @@ distance et durée strictement positives, pas de boucle sur un tronçon, tronço
 | --- | --- | --- |
 | Livrable 1 | Analyse des besoins | — |
 | Livrable 2 | Modèle conceptuel | — |
-| Livrable 3 | Données, validation et prototype | `docs/Fatah_Grandhomme_Marin_Zhou_Livrable3.pdf` |
+| Livrable 3 | Données, validation et prototype | `docs/rendu3/Fatah_Grandhomme_Marin_Zhou_Livrable3.pdf` |
+
+La documentation est organisée par rendu dans `docs/` (`rendu1/`, `rendu2/`, `rendu3/`,
+`rendu4/`, `rendu_final/`).
 
 ## Compilation et exécution
 
