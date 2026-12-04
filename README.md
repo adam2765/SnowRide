@@ -115,6 +115,17 @@ donnees/domaine1_col.txt points 5 arcs 8 praticables 8 erreurs [] avertissements
 Sur `donnees/invalide_exemple.txt`, les erreurs sont listées avec leur ligne, par exemple
 `ligne 4: distance ou duree <= 0` ou `ligne 7: mot-cle inconnu`.
 
+## Algorithmes
+
+Le package `snowride` fournit quatre traitements sur le graphe :
+
+| Classe | Rôle |
+| --- | --- |
+| `PlusCourtChemin` | Dijkstra avec file de priorité, filtre d'arcs et critère durée ou distance |
+| `Accessibilite` | Parcours en largeur pour les points inaccessibles et les points sans retour |
+| `FlotMax` | Edmonds-Karp sur les remontées, avec coupe minimale |
+| `ParcoursGlisse` | Backtracking avec élagage qui maximise le nombre de descentes |
+
 ## Livrables
 
 | Livrable | Sujet | Emplacement |
@@ -147,6 +158,21 @@ java -cp out snowride.Main donnees/domaine1_col.txt
 `Main` affiche le nombre de points et le nombre d'arcs du domaine chargé, ainsi que les
 avertissements éventuels. Une erreur de format est signalée avec son numéro de ligne et le
 programme se termine avec le code 1.
+
+## Tests
+
+Les tests JUnit 5 sont dans `tests/snowride/`. Ils vérifient notamment le plus court chemin sur
+`donnees/domaine1_col.txt` (Col vers Front de neige en 7 minutes, 8 minutes avec un niveau maximal
+ROUGE) et le flot maximum de `donnees/domaine2_vallees.txt` (1800, coupe minimale `TS3 Plateau`).
+
+Après compilation du code, avec la console JUnit 5 autonome :
+
+```bash
+javac -encoding UTF-8 -cp "out:junit-platform-console-standalone.jar" -d out/test tests/snowride/*.java
+java -jar junit-platform-console-standalone.jar --class-path "out:out/test" --select-package snowride
+```
+
+Sous Windows, utiliser `;` au lieu de `:` comme séparateur de chemins de classe.
 
 ## Licence
 

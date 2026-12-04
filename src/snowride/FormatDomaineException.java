@@ -11,6 +11,7 @@ public class FormatDomaineException extends Exception {
 
     private static final long serialVersionUID = 1L;
 
+    /** Numéro de la ligne fautive, ou 0 si l'erreur ne concerne pas une ligne précise. */
     private final int ligne;
 
     /**
