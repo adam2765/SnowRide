@@ -80,6 +80,41 @@ Règles de validation principales : identifiants de points uniques, niveaux et t
 distance et durée strictement positives, pas de boucle sur un tronçon, tronçon descendant
 (ou plat uniquement sur une piste verte), remontée strictement montante.
 
+## Validation des données
+
+Le script `tests/valider.py` vérifie qu'un fichier de domaine respecte le format et les règles
+ci-dessus. Il s'exécute avec Python 3 (commande `py` sous Windows) :
+
+```bash
+py tests/valider.py donnees/domaine1_col.txt
+```
+
+Plusieurs fichiers peuvent être passés en argument :
+
+```bash
+py tests/valider.py donnees/domaine1_col.txt donnees/domaine2_vallees.txt donnees/invalide_exemple.txt
+```
+
+Pour chaque fichier, le validateur affiche une ligne de synthèse avec le nombre de points,
+d'arcs et d'arcs praticables, puis deux listes :
+
+- les **erreurs**, chacune préfixée par le numéro de la ligne fautive (`ligne 4: ...`) :
+  point ou piste inconnue, point en double, niveau ou type inconnu, boucle sur un tronçon,
+  distance, durée ou capacité nulle ou négative, tronçon qui monte (ou plat hors piste verte),
+  remontée qui ne monte pas, infrastructure invalide, mot-clé inconnu, ligne mal formée ;
+- les **avertissements**, qui ne bloquent pas la lecture mais signalent une anomalie :
+  aucun front de neige, piste sans tronçon, domaine non fortement connexe (y compris avec les
+  arcs praticables lorsque des remontées sont fermées).
+
+Exemple de sortie sur un fichier valide :
+
+```
+donnees/domaine1_col.txt points 5 arcs 8 praticables 8 erreurs [] avertissements []
+```
+
+Sur `donnees/invalide_exemple.txt`, les erreurs sont listées avec leur ligne, par exemple
+`ligne 4: distance ou duree <= 0` ou `ligne 7: mot-cle inconnu`.
+
 ## Livrables
 
 | Livrable | Sujet | Emplacement |
