@@ -129,19 +129,24 @@ La documentation est organisée par rendu dans `docs/` (`rendu1/`, `rendu2/`, `r
 
 ## Compilation et exécution
 
-Prérequis : un JDK 17 ou supérieur.
+Prérequis : un JDK 25 ou supérieur. Le code source est dans le package `snowride`
+(`src/snowride/`).
 
 ```bash
-javac -d out $(find src -name "*.java")
-java -cp out Main
+javac -encoding UTF-8 -d out $(find src -name "*.java")
+java -cp out snowride.Main donnees/domaine1_col.txt
 ```
 
 Sous Windows (PowerShell) :
 
 ```powershell
-javac -d out (Get-ChildItem -Recurse src -Filter *.java).FullName
-java -cp out Main
+javac -encoding UTF-8 -d out (Get-ChildItem -Recurse src -Filter *.java).FullName
+java -cp out snowride.Main donnees/domaine1_col.txt
 ```
+
+`Main` affiche le nombre de points et le nombre d'arcs du domaine chargé, ainsi que les
+avertissements éventuels. Une erreur de format est signalée avec son numéro de ligne et le
+programme se termine avec le code 1.
 
 ## Licence
 
