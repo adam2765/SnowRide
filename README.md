@@ -84,9 +84,10 @@ distance et durée strictement positives, pas de boucle sur un tronçon, tronço
 
 | Livrable | Sujet | Emplacement |
 | --- | --- | --- |
-| Livrable 1 | Analyse des besoins | — |
-| Livrable 2 | Modèle conceptuel | — |
+| Livrable 1 | Analyse des besoins | `docs/rendu1/SnowRide – Livrable 1 analyse des besoins.pdf` |
+| Livrable 2 | Modèle conceptuel | `docs/rendu2/SnowRide – Livrable 2 modèle conceptuel.pdf` |
 | Livrable 3 | Données, validation et prototype | `docs/rendu3/Fatah_Grandhomme_Marin_Zhou_Livrable3.pdf` |
+| Livrable 4 | — | `docs/rendu4/Fatah_Grandhomme_Marin_Zhou_Livrable4.pdf` |
 
 La documentation est organisée par rendu dans `docs/` (`rendu1/`, `rendu2/`, `rendu3/`,
 `rendu4/`, `rendu_final/`).
