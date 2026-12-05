@@ -117,14 +117,49 @@ Sur `donnees/invalide_exemple.txt`, les erreurs sont listées avec leur ligne, p
 
 ## Algorithmes
 
-Le package `snowride` fournit quatre traitements sur le graphe :
+Le package `snowride` fournit quatre traitements sur le graphe. Le détail (pseudo-code,
+complexités, comparaison avec d'autres approches, sources) est dans le Livrable 3.
+Ci-dessous, *n* est le nombre de points et *m* le nombre d'arcs.
 
-| Classe | Rôle |
-| --- | --- |
-| `PlusCourtChemin` | Dijkstra avec file de priorité, filtre d'arcs et critère durée ou distance |
-| `Accessibilite` | Parcours en largeur pour les points inaccessibles et les points sans retour |
-| `FlotMax` | Edmonds-Karp sur les remontées, avec coupe minimale |
-| `ParcoursGlisse` | Backtracking avec élagage qui maximise le nombre de descentes |
+### Plus court chemin : `PlusCourtChemin` (Dijkstra)
+
+On fixe les points dans l'ordre de leur distance au départ, à l'aide d'une file de priorité
+(`PriorityQueue`, suppression paresseuse des entrées obsolètes). Chaque point garde son arc
+parent, ce qui permet de reconstruire l'itinéraire. Les poids sont positifs, ce qui rend
+Dijkstra correct. Le critère est la durée ou la distance, et un `FiltreArcs` permet d'ignorer
+des arcs (niveau de piste maximal, remontée fermée). Complexité : O((n + m) log n).
+
+### Accessibilité : `Accessibilite` (parcours en largeur)
+
+Un parcours en largeur part de tous les fronts de neige et suit les arcs dans leur sens : les
+points jamais atteints sont les **points inaccessibles**. Le même parcours, en remontant les
+arcs à l'envers (prédécesseurs), donne les points d'où l'on peut revenir à un front de neige ;
+les autres sont les **points sans retour**. Complexité : O(n + m).
+
+### Capacité du réseau : `FlotMax` (Edmonds-Karp)
+
+Seules les remontées praticables forment le réseau, chacune avec sa capacité en skieurs/h. Une
+super-source est reliée aux fronts de neige et un super-puits aux points où arrive une remontée
+sans qu'aucune n'en reparte. Edmonds-Karp cherche à chaque étape le chemin augmentant le plus
+court (en nombre d'arcs) par un parcours en largeur dans le graphe résiduel, puis y pousse le
+maximum possible. Quand il n'y a plus de chemin, le flot est maximal. Les remontées saturées qui
+séparent les points atteignables depuis la source des autres forment la **coupe minimale**, c'est-à-dire
+le goulot d'étranglement du domaine (par exemple `TS3 Plateau` sur `domaine2_vallees.txt`, flot de
+1800 skieurs/h). Complexité : O(n · m²).
+
+### Parcours de glisse : `ParcoursGlisse` (backtracking avec élagage)
+
+On cherche le parcours qui maximise le nombre de descentes dans une durée donnée, avec ou sans
+retour au point de départ. Le problème n'a pas d'algorithme polynomial connu, donc on explore
+tous les parcours possibles de façon récursive, en abandonnant les branches inutiles :
+
+- chaque arc est emprunté au plus 2 fois ;
+- la durée accumulée ne dépasse jamais la durée maximale ;
+- avec retour au départ, on coupe la branche dès que *durée accumulée + temps minimal de retour*
+  dépasse la durée maximale (le temps minimal de retour vient d'un Dijkstra sur le graphe inversé).
+
+Complexité exponentielle dans le pire cas ; l'élagage rend la recherche utilisable sur des
+domaines de taille réaliste.
 
 ## Livrables
 
@@ -132,8 +167,8 @@ Le package `snowride` fournit quatre traitements sur le graphe :
 | --- | --- | --- |
 | Livrable 1 | Analyse des besoins | `docs/rendu1/SnowRide – Livrable 1 analyse des besoins.pdf` |
 | Livrable 2 | Modèle conceptuel | `docs/rendu2/SnowRide – Livrable 2 modèle conceptuel.pdf` |
-| Livrable 3 | Données, validation et prototype | `docs/rendu3/Fatah_Grandhomme_Marin_Zhou_Livrable3.pdf` |
-| Livrable 4 | — | `docs/rendu4/Fatah_Grandhomme_Marin_Zhou_Livrable4.pdf` |
+| Livrable 3 | Représentation, modèle d'implémentation et algorithmes | `docs/rendu3/Fatah_Grandhomme_Marin_Zhou_Livrable3.pdf` |
+| Livrable 4 | Jeu de données et plan de tests | `docs/rendu4/Fatah_Grandhomme_Marin_Zhou_Livrable4.pdf` |
 
 La documentation est organisée par rendu dans `docs/` (`rendu1/`, `rendu2/`, `rendu3/`,
 `rendu4/`, `rendu_final/`).
