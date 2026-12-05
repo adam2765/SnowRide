@@ -173,9 +173,21 @@ domaines de taille réaliste.
 La documentation est organisée par rendu dans `docs/` (`rendu1/`, `rendu2/`, `rendu3/`,
 `rendu4/`, `rendu_final/`).
 
+## Prérequis
+
+| Outil | Version | Utilisation |
+| --- | --- | --- |
+| JDK | 25 ou supérieur ([jdk.java.net](https://jdk.java.net/25/) ou [Adoptium](https://adoptium.net/)) | compilation et exécution |
+| JUnit 5 | `junit-platform-console-standalone` ([Maven Central](https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/)) | tests unitaires, jar à placer à la racine du projet |
+| JavaFX SDK | 25, distinct du JDK ([gluonhq.com/products/javafx](https://gluonhq.com/products/javafx/)) | interface graphique uniquement |
+| Python 3 | 3.8 ou supérieur | script `tests/valider.py` uniquement (aucun paquet à installer) |
+
+Le projet n'a aucune autre dépendance : pas de Maven ni de Gradle, tout se compile avec `javac`.
+Vérifier l'installation avec `java -version` et `javac -version` (version 25 attendue).
+
 ## Compilation et exécution
 
-Prérequis : un JDK 25 ou supérieur. Le code source est dans le package `snowride`
+Voir les prérequis ci-dessus. Le code source est dans le package `snowride`
 (`src/snowride/`).
 
 ```bash
