@@ -119,9 +119,18 @@ Sur `donnees/invalide_exemple.txt`, les erreurs sont listées avec leur ligne, p
 
 ## Algorithmes
 
-Le package `snowride` fournit quatre traitements sur le graphe. Le détail (pseudo-code,
+Le package `snowride` fournit six traitements sur le graphe. Le détail (pseudo-code,
 complexités, comparaison avec d'autres approches, sources) est dans le Livrable 3.
-Ci-dessous, *n* est le nombre de points et *m* le nombre d'arcs.
+Ci-dessous, *n* est le nombre de points, *m* le nombre d'arcs et *d* le nombre de demandes.
+
+| Classe | Rôle | Complexité |
+| --- | --- | --- |
+| `PlusCourtChemin` | Dijkstra avec file de priorité, filtre d'arcs et critère durée ou distance | O((n + m) log n) |
+| `Accessibilite` | Parcours en largeur pour les points inaccessibles et les points sans retour | O(n + m) |
+| `FlotMax` | Edmonds-Karp sur les remontées, avec coupe minimale | O(n · m²) |
+| `ParcoursGlisse` | Backtracking avec élagage qui maximise le nombre de descentes | exponentiel |
+| `AnalyseSaturation` | Un plus court chemin par demande, charge cumulée par remontée, statut NORMALE jusqu'à 85 %, TENDUE jusqu'à 100 %, SATUREE au-delà | O(d · (n + m) log n) |
+| `StrategieCapacite` | Compare les améliorations : augmenter, doubler ou remplacer une remontée | selon les scénarios |
 
 ### Plus court chemin : `PlusCourtChemin` (Dijkstra)
 
@@ -162,6 +171,45 @@ tous les parcours possibles de façon récursive, en abandonnant les branches in
 
 Complexité exponentielle dans le pire cas ; l'élagage rend la recherche utilisable sur des
 domaines de taille réaliste.
+
+### Saturation : `AnalyseSaturation`
+
+Pour chaque demande du scénario, on calcule le plus court chemin en durée, puis on ajoute les
+skieurs par heure à la charge de chaque remontée du chemin. Si plusieurs remontées relient les
+mêmes points, la charge est répartie au prorata de leurs capacités. Chaque remontée reçoit un
+statut : **NORMALE** jusqu'à 85 %, **TENDUE** jusqu'à 100 %, **SATUREE** au-delà. Une demande
+sans chemin praticable est signalée comme non servie.
+
+### Stratégies : `StrategieCapacite`
+
+Les stratégies travaillent sur une copie du domaine, jamais sur l'original : augmenter la
+capacité d'une remontée, la doubler (arc parallèle) ou la remplacer (nouvelle capacité et
+nouvelle durée). `comparer` renvoie pour chaque scénario le flot maximum, le goulot, le taux
+maximal et le nombre de remontées saturées.
+
+## Interface JavaFX
+
+- **Profil usager** : plan du domaine, choix du départ, de l'arrivée et du critère, itinéraire détaillé et parcours de glisse.
+- **Profil gestionnaire** : chargement d'un scénario d'affluence, analyse de capacité (charge, taux, statut, goulot) et fermeture ou réouverture des pistes et remontées.
+- **Comparaison** : bouton « Comparer les améliorations » (augmenter, doubler ou remplacer une remontée), avec flot maximum, goulot, taux maximum et remontées saturées.
+
+## Captures
+
+### Domaine du Col
+
+![Onglet Usager, domaine du Col](docs/captures/col-usager.png)
+
+![Onglet Gestionnaire, domaine du Col](docs/captures/col-gestionnaire.png)
+
+### Domaine des Vallées
+
+![Onglet Usager, domaine des Vallées](docs/captures/vallees-usager.png)
+
+![Onglet Gestionnaire, domaine des Vallées](docs/captures/vallees-gestionnaire.png)
+
+### Gestionnaire avec scénario et analyse
+
+![Analyse de capacité, domaine des Vallées](docs/captures/vallees-gestionnaire-analyse.png)
 
 ## Livrables
 
@@ -208,11 +256,32 @@ java -cp out snowride.Main donnees/domaine1_col.txt
 avertissements éventuels. Une erreur de format est signalée avec son numéro de ligne et le
 programme se termine avec le code 1.
 
+## Lancer l'interface
+
+L'interface nécessite le SDK JavaFX 25 en plus du JDK. Depuis la racine du projet :
+
+```powershell
+javac --module-path "C:\Users\adamf\javafx-sdk-25\lib" --add-modules javafx.controls -encoding UTF-8 -d out (Get-ChildItem -Recurse src -Filter *.java).FullName
+java --module-path "C:\Users\adamf\javafx-sdk-25\lib" --add-modules javafx.controls --enable-native-access=javafx.graphics -cp out snowride.VueJavaFX
+```
+
+Le répertoire de travail doit rester la racine du projet pour que `donnees/` soit trouvé.
+
+## IntelliJ IDEA
+
+1. Ouvrir le dossier `SnowRide` comme projet.
+2. Choisir le SDK JDK 25 et le niveau de langage 25.
+3. Marquer `src` en Sources et `tests` en Tests.
+4. Ajouter les bibliothèques JavaFX 25 (portée Provided) et JUnit 5 (portée Test).
+5. Définir le répertoire de travail des configurations sur la racine du projet.
+
 ## Tests
 
-Les tests JUnit 5 sont dans `tests/snowride/`. Ils vérifient notamment le plus court chemin sur
-`donnees/domaine1_col.txt` (Col vers Front de neige en 7 minutes, 8 minutes avec un niveau maximal
-ROUGE) et le flot maximum de `donnees/domaine2_vallees.txt` (1800, coupe minimale `TS3 Plateau`).
+**30 tests JUnit 5** dans `tests/snowride/`, répartis en familles :
+
+- algorithmes de graphe : `PlusCourtCheminTest`, `AccessibiliteTest`, `FlotMaxTest`, `ParcoursGlisseTest` ;
+- capacité et scénarios : `ChargeurAffluenceTest`, `AnalyseSaturationTest`, `StrategieCapaciteTest` ;
+- données et robustesse : `ChargementErreursTest` (C-02, dossier `donnees/erreurs/`) et `PerformanceTest` (P-01, domaine 4).
 
 Après compilation du code, avec la console JUnit 5 autonome :
 
