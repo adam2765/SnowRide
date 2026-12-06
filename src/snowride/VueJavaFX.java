@@ -9,11 +9,13 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import javafx.application.Application;
 import javafx.application.Platform;
+import javafx.beans.binding.Bindings;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
@@ -32,7 +34,9 @@ import javafx.scene.control.SeparatorMenuItem;
 import javafx.scene.control.SplitPane;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
@@ -65,6 +69,29 @@ public class VueJavaFX extends Application {
     public record Ligne(int numero, String libelle, String de, String vers, int duree) {
     }
 
+    /**
+     * Ligne du tableau des remontées du Gestionnaire.
+     *
+     * @param remontee remontée concernée
+     * @param capacite capacité en skieurs par heure
+     * @param charge   charge affichée, ou "-"
+     * @param taux     taux de charge affiché, ou "-"
+     * @param statut   statut de saturation, ou {@code null} avant analyse
+     * @param goulot   {@code true} si la remontée appartient à la coupe minimale
+     */
+    public record LigneRemontee(Remontee remontee, int capacite, String charge, String taux,
+                                Statut statut, boolean goulot) {
+
+        /**
+         * Retourne le nom de la remontée.
+         *
+         * @return le nom de la remontée
+         */
+        public String nom() {
+            return remontee.nom();
+        }
+    }
+
     private static final double HAUTEUR_BAS = 272;
 
     private Stage fenetre;
@@ -82,13 +109,15 @@ public class VueJavaFX extends Application {
     private final ComboBox<Niveau> niveauBox =
             new ComboBox<>(FXCollections.observableArrayList(Niveau.values()));
     private final TableView<Ligne> tableUsager = new TableView<>();
-    private final TableView<Remontee> tableRemontees = new TableView<>();
+    private final TableView<LigneRemontee> tableRemontees = new TableView<>();
     private final ListView<Piste> listePistes = new ListView<>();
     private final TextField dureeField = new TextField("60");
     private final Label total = new Label("Total : —");
     private final Label statut = new Label("Aucun domaine chargé");
-    private final Label analyse = new Label();
+    private final Label synthese = new Label();
     private final Label scenario = new Label("Aucun scénario chargé");
+    private List<Demande> demandes = List.of();
+    private Path scenarioCharge;
 
     /**
      * Crée une fenêtre JavaFX vide ; les composants sont construits dans {@link #start(Stage)}.
@@ -265,7 +294,9 @@ public class VueJavaFX extends Application {
         charger.setOnAction(e -> chargerScenario());
         Button analyser = new Button("Analyser la capacité");
         analyser.setOnAction(e -> analyserCapacite());
-        HBox boutons = new HBox(8, charger, analyser, scenario);
+        Button comparer = new Button("Comparer les améliorations");
+        comparer.setOnAction(e -> comparerAmeliorations());
+        HBox boutons = new HBox(8, charger, analyser, comparer, scenario);
         boutons.setAlignment(Pos.CENTER_LEFT);
 
         listePistes.setFixedCellSize(22);
@@ -288,20 +319,32 @@ public class VueJavaFX extends Application {
             }
         });
 
-        analyse.setWrapText(true);
+        Button basculerRemontee = new Button("Fermer / Rouvrir la remontée");
+        basculerRemontee.setOnAction(e -> {
+            LigneRemontee ligne = tableRemontees.getSelectionModel().getSelectedItem();
+            if (ligne == null) {
+                info("SnowRide", "Sélectionnez une remontée dans le tableau.");
+            } else {
+                basculerRemontee(ligne);
+            }
+        });
+        HBox actions = new HBox(8, basculer, basculerRemontee);
+        actions.setAlignment(Pos.CENTER_LEFT);
+
+        synthese.setWrapText(true);
         configurerRemontees();
         SplitPane split = new SplitPane(tableRemontees, listePistes);
         split.setDividerPositions(0.62);
         VBox.setVgrow(split, Priority.ALWAYS);
 
-        VBox bas = new VBox(6, boutons, analyse, split, basculer);
+        VBox bas = new VBox(6, boutons, split, synthese, actions);
         bas.setPadding(new Insets(6, 8, 8, 8));
 
         VBox contenu = new VBox(8);
         Pane zone = new Pane(planGestionnaire);
         planGestionnaire.widthProperty().bind(zone.widthProperty());
         planGestionnaire.heightProperty().bind(zone.heightProperty());
-        zone.prefHeightProperty().bind(contenu.heightProperty().multiply(0.45));
+        zone.prefHeightProperty().bind(Bindings.max(280.0, contenu.heightProperty().multiply(0.45)));
         zone.minHeightProperty().bind(zone.prefHeightProperty());
         zone.maxHeightProperty().bind(zone.prefHeightProperty());
         VBox.setVgrow(bas, Priority.ALWAYS);
@@ -372,11 +415,59 @@ public class VueJavaFX extends Application {
     private void configurerRemontees() {
         tableRemontees.setFixedCellSize(22);
         tableRemontees.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
-        tableRemontees.getColumns().add(colonne("Remontée", 200, Remontee::nom));
-        tableRemontees.getColumns().add(colonne("Capacité", 110, Remontee::capacite));
-        tableRemontees.getColumns().add(colonne("Charge", 90, remontee -> "-"));
-        tableRemontees.getColumns().add(colonne("Taux", 80, remontee -> "-"));
-        tableRemontees.getColumns().add(colonne("Statut", 100, remontee -> "-"));
+
+        TableColumn<LigneRemontee, String> nom = colonne("Remontée", 220, LigneRemontee::nom);
+        nom.setCellFactory(colonne -> new TableCell<LigneRemontee, String>() {
+            @Override
+            protected void updateItem(String valeur, boolean vide) {
+                super.updateItem(valeur, vide);
+                if (vide || valeur == null) {
+                    setText(null);
+                    return;
+                }
+                LigneRemontee ligne = getTableRow().getItem();
+                String texte = valeur;
+                if (ligne != null && !ligne.remontee().estOuverte()) {
+                    texte += " (fermée)";
+                }
+                setText(texte);
+            }
+        });
+        tableRemontees.getColumns().add(nom);
+        tableRemontees.getColumns().add(colonne("Capacité", 110, LigneRemontee::capacite));
+        tableRemontees.getColumns().add(colonne("Charge", 90, LigneRemontee::charge));
+        tableRemontees.getColumns().add(colonne("Taux", 80, LigneRemontee::taux));
+
+        TableColumn<LigneRemontee, Statut> statutColonne =
+                colonne("Statut", 100, LigneRemontee::statut);
+        statutColonne.setCellFactory(colonne -> new TableCell<LigneRemontee, Statut>() {
+            @Override
+            protected void updateItem(Statut valeur, boolean vide) {
+                super.updateItem(valeur, vide);
+                getStyleClass().removeAll("statut-normale", "statut-tendue", "statut-saturee");
+                if (vide || valeur == null) {
+                    setText("-");
+                    return;
+                }
+                setText(valeur.name());
+                switch (valeur) {
+                    case NORMALE -> getStyleClass().add("statut-normale");
+                    case TENDUE -> getStyleClass().add("statut-tendue");
+                    case SATUREE -> getStyleClass().add("statut-saturee");
+                }
+            }
+        });
+        tableRemontees.getColumns().add(statutColonne);
+        tableRemontees.setRowFactory(table -> new TableRow<LigneRemontee>() {
+            @Override
+            protected void updateItem(LigneRemontee ligne, boolean vide) {
+                super.updateItem(ligne, vide);
+                getStyleClass().remove("ligne-goulot");
+                if (!vide && ligne != null && ligne.goulot()) {
+                    getStyleClass().add("ligne-goulot");
+                }
+            }
+        });
         tableRemontees.setPlaceholder(new Label("Aucune remontée."));
         tableRemontees.setPrefHeight(150);
     }
@@ -661,9 +752,11 @@ public class VueJavaFX extends Application {
         tableUsager.getItems().clear();
         ajusterHauteurTable();
         total.setText("Total : —");
-        tableRemontees.getItems().setAll(domaine.remontees());
+        demandes = List.of();
+        scenarioCharge = null;
+        remplirRemonteesSansAnalyse();
         listePistes.setItems(FXCollections.observableArrayList(domaine.pistes()));
-        analyse.setText("");
+        synthese.setText("");
         scenario.setText("Aucun scénario chargé");
         majStatut();
     }
@@ -700,29 +793,137 @@ public class VueJavaFX extends Application {
     private void chargerScenario() {
         FileChooser choix = new FileChooser();
         choix.setTitle("Charger un scénario d'affluence");
+        File dossier = new File("donnees");
+        if (dossier.isDirectory()) {
+            choix.setInitialDirectory(dossier);
+        }
         choix.getExtensionFilters().add(new FileChooser.ExtensionFilter("Scénarios (*.txt)", "*.txt"));
         File fichier = choix.showOpenDialog(fenetre);
-        if (fichier != null) {
-            scenario.setText("Scénario : " + fichier.getName());
+        if (fichier == null) {
+            return;
+        }
+        try {
+            chargerScenario(fichier.toPath());
+        } catch (FormatDomaineException e) {
+            Alert alerte = new Alert(Alert.AlertType.ERROR);
+            alerte.setTitle("Scénario invalide");
+            alerte.setHeaderText("Impossible de charger ce scénario");
+            alerte.setContentText(e.getMessage());
+            alerte.showAndWait();
         }
     }
 
     /**
-     * Analyse la capacité du domaine et colore les remontées saturées.
+     * Charge un scénario d'affluence pour le domaine courant.
+     *
+     * @param fichier fichier de scénario
+     * @throws FormatDomaineException si le fichier est invalide
      */
-    private void analyserCapacite() {
+    public void chargerScenario(Path fichier) throws FormatDomaineException {
+        if (domaine == null) {
+            throw new FormatDomaineException(0, "aucun domaine chargé");
+        }
+        demandes = ChargeurAffluence.charger(fichier, domaine);
+        scenarioCharge = fichier;
+        scenario.setText("Scénario : " + fichier.getFileName());
+        synthese.setText("");
+    }
+
+    /**
+     * Analyse la capacité du domaine pour le scénario chargé.
+     *
+     * <p>Remplit les charges, taux et statuts, marque la coupe minimale dans le tableau et sur
+     * la carte, puis affiche la synthèse sous le tableau.</p>
+     */
+    public void analyserCapacite() {
         if (domaine == null) {
             info("SnowRide", "Ouvrez d'abord un domaine.");
             return;
         }
-        FlotMax.Resultat resultat = FlotMax.calculer(domaine);
-        planGestionnaire.setRemonteesSaturees(new HashSet<>(resultat.coupeMinimale()));
-        String coupe = resultat.coupeMinimale().isEmpty()
-                ? "aucune"
-                : resultat.coupeMinimale().stream().map(Remontee::nom)
-                        .collect(Collectors.joining(", "));
-        analyse.setText("Flot maximum : " + resultat.flotMax()
-                + " skieurs/h — coupe minimale : " + coupe);
+        if (demandes.isEmpty()) {
+            info("SnowRide", "Chargez d'abord un scénario d'affluence.");
+            return;
+        }
+        AnalyseSaturation.Resultat resultat = AnalyseSaturation.analyserAvecDetail(domaine, demandes);
+        FlotMax.Resultat flot = FlotMax.calculer(domaine);
+        Set<Remontee> goulot = new HashSet<>(flot.coupeMinimale());
+
+        List<LigneRemontee> lignes = new ArrayList<>();
+        for (IndicateurRemontee indicateur : resultat.indicateurs()) {
+            lignes.add(new LigneRemontee(indicateur.remontee(),
+                    indicateur.remontee().capacite(),
+                    String.valueOf(indicateur.charge()),
+                    Math.round(indicateur.taux() * 100) + " %",
+                    indicateur.statut(),
+                    goulot.contains(indicateur.remontee())));
+        }
+        tableRemontees.getItems().setAll(lignes);
+        tableRemontees.refresh();
+        planGestionnaire.setRemonteesSaturees(goulot);
+
+        int nonServis = resultat.demandesNonServies().stream()
+                .mapToInt(Demande::skieursParHeure).sum();
+        String goulotTexte = goulot.isEmpty()
+                ? "aucun"
+                : goulot.stream().map(Remontee::nom).collect(Collectors.joining(", "));
+        synthese.setText("Flot maximum : " + flot.flotMax() + " skieurs/h, goulot : "
+                + goulotTexte + ", " + nonServis + " skieurs/h non servis");
+    }
+
+    /**
+     * Remplit le tableau des remontées sans analyse.
+     */
+    private void remplirRemonteesSansAnalyse() {
+        List<LigneRemontee> lignes = new ArrayList<>();
+        for (Remontee remontee : domaine.remontees()) {
+            lignes.add(new LigneRemontee(remontee, remontee.capacite(), "-", "-", null, false));
+        }
+        tableRemontees.getItems().setAll(lignes);
+        tableRemontees.refresh();
+    }
+
+    /**
+     * Affiche la comparaison des stratégies d'amélioration dans une fenêtre.
+     */
+    private void comparerAmeliorations() {
+        if (demandes.isEmpty()) {
+            info("SnowRide", "Chargez d'abord un scénario d'affluence.");
+            return;
+        }
+        List<StrategieCapacite.Bilan> bilans = StrategieCapacite.comparer(domaine, demandes);
+        TableView<StrategieCapacite.Bilan> table = new TableView<>();
+        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+        table.getColumns().add(colonne("Stratégie", 240, StrategieCapacite.Bilan::strategie));
+        table.getColumns().add(colonne("Flot max", 100, StrategieCapacite.Bilan::flotMax));
+        table.getColumns().add(colonne("Goulot", 240, StrategieCapacite.Bilan::goulot));
+        table.getColumns().add(colonne("Taux max", 100,
+                bilan -> Math.round(bilan.tauxMax() * 100) + " %"));
+        table.getColumns().add(colonne("Saturées", 90, StrategieCapacite.Bilan::remonteesSaturees));
+        table.getItems().setAll(bilans);
+
+        Scene scene = new Scene(new BorderPane(table), 860, 380);
+        scene.getStylesheets().addAll(fenetre.getScene().getStylesheets());
+        Stage dialogue = new Stage();
+        dialogue.initOwner(fenetre);
+        dialogue.setTitle("Comparaison des améliorations");
+        dialogue.setScene(scene);
+        dialogue.show();
+    }
+
+    /**
+     * Ferme ou rouvre une remontée puis relance l'analyse si un scénario est chargé.
+     *
+     * @param ligne ligne du tableau des remontées
+     */
+    private void basculerRemontee(LigneRemontee ligne) {
+        Remontee remontee = ligne.remontee();
+        remontee.setOuverte(!remontee.estOuverte());
+        if (scenarioCharge != null && !demandes.isEmpty()) {
+            analyserCapacite();
+        } else {
+            remplirRemonteesSansAnalyse();
+        }
+        planGestionnaire.dessiner();
     }
 
     /**
@@ -734,7 +935,11 @@ public class VueJavaFX extends Application {
         piste.setOuverte(!piste.estOuverte());
         listePistes.refresh();
         planUsager.dessiner();
-        planGestionnaire.dessiner();
+        if (scenarioCharge != null && !demandes.isEmpty()) {
+            analyserCapacite();
+        } else {
+            planGestionnaire.dessiner();
+        }
     }
 
     /**

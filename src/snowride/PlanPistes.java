@@ -555,7 +555,7 @@ public final class PlanPistes extends Canvas {
             boolean saturee = remonteesSaturees.contains(remontee);
             Color couleur = saturee || !remontee.estOuverte() ? ROUGE : REMONTEE;
             g.setStroke(couleur);
-            g.setLineWidth(1.8);
+            g.setLineWidth(saturee ? 3.2 : 1.8);
             g.setLineDashes(8, 5);
             tracer(g, geo);
             g.setFill(couleur);
@@ -741,7 +741,8 @@ public final class PlanPistes extends Canvas {
      * Place les étiquettes des arcs : milieu, tiers ou deux tiers, de chaque côté.
      *
      * <p>Les noms de points sont déjà placés. Les étiquettes des arcs du trajet passent avant
-     * les autres. Une étiquette n'est retenue que si elle ne recouvre ni texte ni trait.</p>
+     * les autres. La première position sans recouvrement est retenue ; si aucune ne convient,
+     * la position la moins gênante est utilisée pour que l'étiquette reste visible.</p>
      *
      * @param g contexte graphique
      */
@@ -757,6 +758,8 @@ public final class PlanPistes extends Canvas {
             double largeur = largeurTexte(etiquette.texte(), 8.5);
             double hauteur = 12;
             Texte choisi = null;
+            Texte meilleur = null;
+            int meilleurePenalite = Integer.MAX_VALUE;
 
             for (double fraction : new double[] {0.5, 1.0 / 3.0, 2.0 / 3.0}) {
                 double pointX = bezierX(geo, fraction);
@@ -772,8 +775,21 @@ public final class PlanPistes extends Canvas {
                 for (double cote : new double[] {26, -26}) {
                     Texte candidat = new Texte(pointX + normalX * cote - largeur / 2,
                             pointY + normalY * cote - hauteur / 2, largeur, hauteur);
-                    if (dansCanvas(candidat) && !chevaucheTexte(candidat)
-                            && !traverseUnTrait(candidat.x(), candidat.y(), largeur, hauteur)) {
+                    int penalite = 0;
+                    if (!dansCanvas(candidat)) {
+                        penalite += 10000;
+                    }
+                    if (chevaucheTexte(candidat)) {
+                        penalite += 1000;
+                    }
+                    if (traverseUnTrait(candidat.x(), candidat.y(), largeur, hauteur)) {
+                        penalite += 100;
+                    }
+                    if (penalite < meilleurePenalite) {
+                        meilleurePenalite = penalite;
+                        meilleur = candidat;
+                    }
+                    if (penalite == 0) {
                         choisi = candidat;
                         break;
                     }
@@ -781,6 +797,9 @@ public final class PlanPistes extends Canvas {
                 if (choisi != null) {
                     break;
                 }
+            }
+            if (choisi == null && meilleur != null) {
+                choisi = texteDansCanvas(meilleur.x(), meilleur.y(), largeur, hauteur);
             }
             if (choisi == null) {
                 continue;
