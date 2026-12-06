@@ -111,13 +111,15 @@ public final class FlotMax {
         boolean[] aUneEntrante = new boolean[n];
         boolean[] aUneSortante = new boolean[n];
         for (Remontee remontee : domaine.remontees()) {
+            // Le super-puits est défini sur la structure du réseau : une remontée fermée compte
+            // comme une sortie existante, sinon son point d'arrivée deviendrait un puits artificiel.
+            aUneEntrante[remontee.destination()] = true;
+            aUneSortante[remontee.origine()] = true;
             if (!remontee.estPraticable() || remontee.capacite() <= 0) {
                 continue;
             }
             ajouterArete(reseau, remontee.origine(), remontee.destination(),
                     remontee.capacite(), remontee);
-            aUneEntrante[remontee.destination()] = true;
-            aUneSortante[remontee.origine()] = true;
         }
         for (int point = 0; point < n; point++) {
             if (aUneEntrante[point] && !aUneSortante[point]) {
