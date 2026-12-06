@@ -1,0 +1,2 @@
+# ERREUR VOLONTAIRE : le fichier ne déclare aucun point
+DOMAINE;Vide

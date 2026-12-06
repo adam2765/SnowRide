@@ -52,8 +52,10 @@ SnowRide/
 | `domaine1_col.txt` | Domaine fictif de 5 points (exemple du livrable 2) |
 | `domaine2_vallees.txt` | Domaine de 6 points avec capacités (prototype d'évolution) |
 | `domaine3_limites.txt` | Cas limites : remontée fermée, pistes parallèles, cul-de-sac |
+| `domaine4_grand.txt` | Grand domaine de 40 points et 124 arcs, pour mesurer les temps de calcul (test P-01) |
 | `affluence_vallees_samedi.txt` | Scénario d'affluence associé à `domaine2_vallees.txt` |
 | `invalide_exemple.txt` | Fichier volontairement invalide pour tester la validation |
+| `erreurs/` | 19 fichiers faux (une seule erreur chacun), 4 fichiers à avertissement et `attendu.txt` (ligne attendue de chaque erreur), pour le test C-02 |
 
 ### Format des fichiers
 

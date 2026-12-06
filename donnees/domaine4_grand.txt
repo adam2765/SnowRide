@@ -1,0 +1,261 @@
+# Grand domaine fictif de 40 points, pour mesurer les temps de calcul (test P-01)
+# Plusieurs secteurs reliés autour de deux fronts de neige ; domaine fortement connexe
+# POINT;id;nom;altitude(m);frontDeNeige;borne
+# PISTE;nom;niveau;etat          TRONCON;piste;origine;destination;distance(m);duree(min)
+# REMONTEE;nom;type;origine;destination;distance(m);duree(min);capacite(skieurs/h);etat
+# INFRA;nom;type;point;etat
+DOMAINE;Grand domaine des Cimes
+POINT;F1;Station;1500;oui;oui
+POINT;F2;Village;1380;oui;oui
+POINT;M1;Mi-pente Est;1720;non;non
+POINT;M2;Mi-pente Ouest;1760;non;non
+POINT;M3;Les Mélèzes;1800;non;non
+POINT;M4;Le Replat;1690;non;non
+POINT;M5;Combe Nord;1740;non;non
+POINT;M6;Les Granges;1780;non;non
+POINT;P1;Plateau des Cimes;1980;non;non
+POINT;P2;Plateau du Lac;2010;non;non
+POINT;P3;Col de la Croix;2060;non;non
+POINT;P4;Les Arolles;1960;non;non
+POINT;P5;Crêt Blanc;2100;non;non
+POINT;P6;Alpage Haut;2040;non;non
+POINT;P7;Combe Haute;1990;non;non
+POINT;P8;Pas du Loup;2080;non;non
+POINT;P9;Les Crêtes;2120;non;non
+POINT;P10;Lac Noir;1970;non;non
+POINT;P11;Épaule Sud;2030;non;non
+POINT;P12;Plan des Dames;2070;non;non
+POINT;S1;Pic Nord;2480;non;non
+POINT;S2;Pic Sud;2420;non;non
+POINT;S3;Aiguille Rouge;2510;non;non
+POINT;S4;Tête de Fer;2390;non;non
+POINT;S5;Dôme Blanc;2450;non;non
+POINT;S6;Mont Ardent;2530;non;non
+POINT;S7;Roc Vert;2360;non;non
+POINT;S8;Cime Verte;2400;non;non
+POINT;S9;Pointe Est;2440;non;non
+POINT;S10;Grand Rocher;2490;non;non
+POINT;S11;Le Belvédère;2370;non;non
+POINT;S12;Crête du Vent;2460;non;non
+POINT;S13;Pic Bleu;2410;non;non
+POINT;S14;Dent Claire;2380;non;non
+POINT;R1;Refuge du Lac;1850;non;oui
+POINT;R2;Refuge des Cimes;2210;non;oui
+POINT;R3;Chalet des Mélèzes;1640;non;oui
+POINT;R4;Refuge du Col;2240;non;oui
+POINT;R5;Chalet du Replat;1590;non;oui
+POINT;R6;Refuge Nord;2150;non;oui
+PISTE;Piste Mi-pente Est;NOIR;ouverte
+TRONCON;Piste Mi-pente Est;M1;F1;616;1
+PISTE;Variante Mi-pente Est-Village;BLEU;ouverte
+TRONCON;Variante Mi-pente Est-Village;M1;F2;1316;3
+PISTE;Piste Mi-pente Ouest;NOIR;ouverte
+TRONCON;Piste Mi-pente Ouest;M2;F1;999;3
+PISTE;Variante Mi-pente Ouest-Village;ROUGE;ouverte
+TRONCON;Variante Mi-pente Ouest-Village;M2;F2;1249;3
+PISTE;Piste Les Mélèzes;NOIR;ouverte
+TRONCON;Piste Les Mélèzes;M3;F1;735;2
+PISTE;Variante Les Mélèzes-Village;BLEU;ouverte
+TRONCON;Variante Les Mélèzes-Village;M3;F2;1365;4
+PISTE;Piste Le Replat;BLEU;ouverte
+TRONCON;Piste Le Replat;M4;F2;1130;3
+PISTE;Variante Le Replat-Station;ROUGE;ouverte
+TRONCON;Variante Le Replat-Station;M4;F1;732;2
+PISTE;Piste Combe Nord;NOIR;ouverte
+TRONCON;Piste Combe Nord;M5;F2;1504;4
+PISTE;Variante Combe Nord-Station;VERT;ouverte
+TRONCON;Variante Combe Nord-Station;M5;F1;671;2
+PISTE;Piste Les Granges;BLEU;ouverte
+TRONCON;Piste Les Granges;M6;F2;1298;3
+PISTE;Variante Les Granges-Station;BLEU;ouverte
+TRONCON;Variante Les Granges-Station;M6;F1;915;2
+PISTE;Piste Plateau des Cimes;ROUGE;ouverte
+TRONCON;Piste Plateau des Cimes;P1;M1;1017;3
+PISTE;Variante Plateau des Cimes-Le Replat;NOIR;ouverte
+TRONCON;Variante Plateau des Cimes-Le Replat;P1;M4;875;2
+PISTE;Piste Plateau du Lac;NOIR;ouverte
+TRONCON;Piste Plateau du Lac;P2;M2;638;1
+PISTE;Variante Plateau du Lac-Combe Nord;VERT;ouverte
+TRONCON;Variante Plateau du Lac-Combe Nord;P2;M5;1090;3
+PISTE;Piste Col de la Croix;NOIR;ouverte
+TRONCON;Piste Col de la Croix;P3;M3;975;2
+PISTE;Variante Col de la Croix-Mi-pente Ouest;BLEU;ouverte
+TRONCON;Variante Col de la Croix-Mi-pente Ouest;P3;M2;954;2
+PISTE;Piste Les Arolles;NOIR;ouverte
+TRONCON;Piste Les Arolles;P4;M4;809;2
+PISTE;Variante Les Arolles-Les Granges;ROUGE;ouverte
+TRONCON;Variante Les Arolles-Les Granges;P4;M6;582;1
+PISTE;Piste Crêt Blanc;NOIR;ouverte
+TRONCON;Piste Crêt Blanc;P5;M5;1477;4
+PISTE;Variante Crêt Blanc-Mi-pente Est;BLEU;ouverte
+TRONCON;Variante Crêt Blanc-Mi-pente Est;P5;M1;1591;4
+PISTE;Piste Alpage Haut;VERT;ouverte
+TRONCON;Piste Alpage Haut;P6;M6;694;2
+PISTE;Variante Alpage Haut-Mi-pente Ouest;NOIR;ouverte
+TRONCON;Variante Alpage Haut-Mi-pente Ouest;P6;M2;745;2
+PISTE;Piste Combe Haute;ROUGE;ouverte
+TRONCON;Piste Combe Haute;P7;M1;1124;3
+PISTE;Variante Combe Haute-Combe Nord;BLEU;ouverte
+TRONCON;Variante Combe Haute-Combe Nord;P7;M5;670;2
+PISTE;Piste Pas du Loup;ROUGE;ouverte
+TRONCON;Piste Pas du Loup;P8;M2;843;2
+PISTE;Variante Pas du Loup-Station;NOIR;ouverte
+TRONCON;Variante Pas du Loup-Station;P8;F1;2070;6
+PISTE;Piste Les Crêtes;ROUGE;ouverte
+TRONCON;Piste Les Crêtes;P9;M3;1199;3
+PISTE;Variante Les Crêtes-Mi-pente Est;ROUGE;ouverte
+TRONCON;Variante Les Crêtes-Mi-pente Est;P9;M1;1670;5
+PISTE;Piste Lac Noir;BLEU;ouverte
+TRONCON;Piste Lac Noir;P10;M4;1088;3
+PISTE;Variante Lac Noir-Village;VERT;ouverte
+TRONCON;Variante Lac Noir-Village;P10;F2;1683;5
+PISTE;Piste Épaule Sud;BLEU;ouverte
+TRONCON;Piste Épaule Sud;P11;M5;957;2
+PISTE;Variante Épaule Sud-Les Granges;ROUGE;ouverte
+TRONCON;Variante Épaule Sud-Les Granges;P11;M6;746;2
+PISTE;Piste Plan des Dames;ROUGE;ouverte
+TRONCON;Piste Plan des Dames;P12;M6;914;2
+PISTE;Variante Plan des Dames-Village;VERT;ouverte
+TRONCON;Variante Plan des Dames-Village;P12;F2;2786;8
+PISTE;Piste Pic Nord;BLEU;ouverte
+TRONCON;Piste Pic Nord;S1;P1;2007;6
+PISTE;Variante Pic Nord-Plan des Dames;ROUGE;ouverte
+TRONCON;Variante Pic Nord-Plan des Dames;S1;P12;1294;3
+PISTE;Piste Pic Sud;ROUGE;ouverte
+TRONCON;Piste Pic Sud;S2;P2;1080;3
+PISTE;Variante Pic Sud-Les Mélèzes;ROUGE;ouverte
+TRONCON;Variante Pic Sud-Les Mélèzes;S2;M3;2057;6
+PISTE;Piste Aiguille Rouge;ROUGE;ouverte
+TRONCON;Piste Aiguille Rouge;S3;P3;1708;5
+PISTE;Variante Aiguille Rouge-Roc Vert;VERT;ouverte
+TRONCON;Variante Aiguille Rouge-Roc Vert;S3;S7;569;1
+PISTE;Piste Tête de Fer;BLEU;ouverte
+TRONCON;Piste Tête de Fer;S4;P4;1165;3
+PISTE;Variante Tête de Fer-Les Crêtes;ROUGE;ouverte
+TRONCON;Variante Tête de Fer-Les Crêtes;S4;P9;1000;3
+PISTE;Piste Dôme Blanc;ROUGE;ouverte
+TRONCON;Piste Dôme Blanc;S5;P5;878;2
+PISTE;Variante Dôme Blanc-Lac Noir;ROUGE;ouverte
+TRONCON;Variante Dôme Blanc-Lac Noir;S5;P10;1631;4
+PISTE;Piste Mont Ardent;VERT;ouverte
+TRONCON;Piste Mont Ardent;S6;P6;1955;5
+PISTE;Variante Mont Ardent-Village;BLEU;ouverte
+TRONCON;Variante Mont Ardent-Village;S6;F2;3156;9
+PISTE;Piste Roc Vert;VERT;ouverte
+TRONCON;Piste Roc Vert;S7;P7;1402;4
+PISTE;Variante Roc Vert-Lac Noir;ROUGE;ouverte
+TRONCON;Variante Roc Vert-Lac Noir;S7;P10;1330;4
+PISTE;Piste Cime Verte;VERT;ouverte
+TRONCON;Piste Cime Verte;S8;P8;1023;3
+PISTE;Variante Cime Verte-Lac Noir;ROUGE;ouverte
+TRONCON;Variante Cime Verte-Lac Noir;S8;P10;1428;4
+PISTE;Piste Pointe Est;NOIR;ouverte
+TRONCON;Piste Pointe Est;S9;P9;927;2
+PISTE;Variante Pointe Est-Lac Noir;ROUGE;ouverte
+TRONCON;Variante Pointe Est-Lac Noir;S9;P10;1811;5
+PISTE;Piste Grand Rocher;ROUGE;ouverte
+TRONCON;Piste Grand Rocher;S10;P10;2129;6
+PISTE;Variante Grand Rocher-Épaule Sud;BLEU;ouverte
+TRONCON;Variante Grand Rocher-Épaule Sud;S10;P11;1868;5
+PISTE;Piste Le Belvédère;BLEU;ouverte
+TRONCON;Piste Le Belvédère;S11;P11;1330;4
+PISTE;Variante Le Belvédère-Les Mélèzes;ROUGE;ouverte
+TRONCON;Variante Le Belvédère-Les Mélèzes;S11;M3;1492;4
+PISTE;Piste Crête du Vent;ROUGE;ouverte
+TRONCON;Piste Crête du Vent;S12;P12;1157;3
+PISTE;Variante Crête du Vent-Les Granges;ROUGE;ouverte
+TRONCON;Variante Crête du Vent-Les Granges;S12;M6;1721;5
+PISTE;Piste Pic Bleu;NOIR;ouverte
+TRONCON;Piste Pic Bleu;S13;P1;1266;3
+PISTE;Variante Pic Bleu-Mi-pente Ouest;BLEU;ouverte
+TRONCON;Variante Pic Bleu-Mi-pente Ouest;S13;M2;2659;8
+PISTE;Piste Dent Claire;NOIR;ouverte
+TRONCON;Piste Dent Claire;S14;P2;1327;4
+PISTE;Variante Dent Claire-Les Mélèzes;BLEU;ouverte
+TRONCON;Variante Dent Claire-Les Mélèzes;S14;M3;2313;7
+PISTE;Retour Mi-pente Est;BLEU;ouverte
+TRONCON;Retour Mi-pente Est;M1;F1;911;2
+PISTE;Retour Mi-pente Ouest;BLEU;ouverte
+TRONCON;Retour Mi-pente Ouest;M2;F1;726;2
+PISTE;Retour Les Mélèzes;BLEU;ouverte
+TRONCON;Retour Les Mélèzes;M3;F1;1234;3
+PISTE;Retour Le Replat;BLEU;ouverte
+TRONCON;Retour Le Replat;M4;F2;966;2
+PISTE;Retour Combe Nord;BLEU;ouverte
+TRONCON;Retour Combe Nord;M5;F2;1179;3
+PISTE;Retour Les Granges;BLEU;ouverte
+TRONCON;Retour Les Granges;M6;F2;1672;5
+PISTE;Verte Refuge du Lac;VERT;ouverte
+TRONCON;Verte Refuge du Lac;P4;R1;403;1
+TRONCON;Verte Refuge du Lac;R1;F2;1968;5
+PISTE;Verte Refuge des Cimes;VERT;ouverte
+TRONCON;Verte Refuge des Cimes;S7;R2;473;1
+TRONCON;Verte Refuge des Cimes;R2;M4;1581;4
+PISTE;Verte Chalet des Mélèzes;VERT;ouverte
+TRONCON;Verte Chalet des Mélèzes;M1;R3;194;1
+TRONCON;Verte Chalet des Mélèzes;R3;F2;883;2
+PISTE;Verte Refuge du Col;VERT;ouverte
+TRONCON;Verte Refuge du Col;S8;R4;494;1
+TRONCON;Verte Refuge du Col;R4;F1;2465;7
+PISTE;Verte Chalet du Replat;VERT;ouverte
+TRONCON;Verte Chalet du Replat;M3;R5;546;1
+TRONCON;Verte Chalet du Replat;R5;F1;364;1
+PISTE;Verte Refuge Nord;VERT;ouverte
+TRONCON;Verte Refuge Nord;S7;R6;535;1
+TRONCON;Verte Refuge Nord;R6;F2;2224;6
+PISTE;Seconde Pic Nord-Plateau des Cimes;NOIR;ouverte
+TRONCON;Seconde Pic Nord-Plateau des Cimes;S1;P1;2015;6
+PISTE;Seconde Aiguille Rouge-Col de la Croix;NOIR;ouverte
+TRONCON;Seconde Aiguille Rouge-Col de la Croix;S3;P3;1227;3
+PISTE;Seconde Crêt Blanc-Mi-pente Ouest;NOIR;ouverte
+TRONCON;Seconde Crêt Blanc-Mi-pente Ouest;P5;M2;1278;3
+PISTE;Seconde Mont Ardent-Pas du Loup;NOIR;ouverte
+TRONCON;Seconde Mont Ardent-Pas du Loup;S6;P8;1744;5
+REMONTEE;Remontée Mi-pente Est;TELECABINE;F1;M1;365;2;2000;ouverte
+REMONTEE;Remontée Mi-pente Ouest;TELESIEGE;F1;M2;496;2;1500;ouverte
+REMONTEE;Remontée Les Mélèzes;TELESIEGE;F1;M3;455;2;1500;ouverte
+REMONTEE;Remontée Le Replat;TELECABINE;F2;M4;479;2;2000;ouverte
+REMONTEE;Remontée Combe Nord;TELESIEGE;F2;M5;653;3;1200;ouverte
+REMONTEE;Remontée Les Granges;TELESIEGE;F2;M6;795;4;1800;ouverte
+REMONTEE;Télésiège Plateau des Cimes;TELESIEGE;M1;P1;408;2;1800;ouverte
+REMONTEE;Télésiège Plateau du Lac;TELESIEGE;M2;P2;447;2;1200;ouverte
+REMONTEE;Télésiège Col de la Croix;TELESKI;M3;P3;482;2;800;ouverte
+REMONTEE;Télésiège Les Arolles;TELESKI;M4;P4;476;2;700;ouverte
+REMONTEE;Télésiège Crêt Blanc;TELESIEGE;M5;P5;584;3;1800;ouverte
+REMONTEE;Télésiège Alpage Haut;TELESKI;M6;P6;429;2;700;ouverte
+REMONTEE;Télésiège Combe Haute;TELESKI;M1;P7;537;3;600;ouverte
+REMONTEE;Télésiège Pas du Loup;TELESIEGE;M2;P8;504;2;1500;ouverte
+REMONTEE;Télésiège Les Crêtes;TELESKI;M3;P9;571;3;700;ouverte
+REMONTEE;Télésiège Lac Noir;TELESKI;M4;P10;531;3;600;ouverte
+REMONTEE;Télésiège Épaule Sud;TELESKI;M5;P11;531;3;600;ouverte
+REMONTEE;Télésiège Plan des Dames;TELESIEGE;M6;P12;538;3;1500;ouverte
+REMONTEE;Téléski Pic Nord;TELESKI;P1;S1;792;4;600;ouverte
+REMONTEE;Téléski Pic Sud;TELESKI;P2;S2;641;3;600;ouverte
+REMONTEE;Téléski Aiguille Rouge;TELESKI;P3;S3;712;4;700;ouverte
+REMONTEE;Téléski Tête de Fer;TELESKI;P4;S4;830;4;700;ouverte
+REMONTEE;Téléski Dôme Blanc;TELEPHERIQUE;P5;S5;679;3;1600;ouverte
+REMONTEE;Téléski Mont Ardent;TELESKI;P6;S6;791;4;600;ouverte
+REMONTEE;Téléski Roc Vert;TELESKI;P7;S7;607;3;600;ouverte
+REMONTEE;Téléski Cime Verte;TELESKI;P8;S8;590;3;800;ouverte
+REMONTEE;Téléski Pointe Est;TELEPHERIQUE;P9;S9;607;3;2000;ouverte
+REMONTEE;Téléski Grand Rocher;TELESKI;P10;S10;905;5;700;ouverte
+REMONTEE;Téléski Le Belvédère;TELESKI;P11;S11;584;3;600;ouverte
+REMONTEE;Téléski Crête du Vent;TELESKI;P12;S12;695;4;800;ouverte
+REMONTEE;Téléski Pic Bleu;TELESKI;P1;S13;832;4;800;ouverte
+REMONTEE;Téléski Dent Claire;TELESKI;P2;S14;666;3;700;ouverte
+REMONTEE;Croisée M2-P1;TELESIEGE;M2;P1;439;2;1500;ouverte
+REMONTEE;Croisée M5-P4;TELESIEGE;M5;P4;339;2;1800;ouverte
+REMONTEE;Croisée P3-S3;TELESIEGE;P3;S3;782;4;1200;ouverte
+REMONTEE;Croisée P8-S6;TELESIEGE;P8;S6;888;5;1500;ouverte
+REMONTEE;Croisée P9-S10;TELESIEGE;P9;S10;695;4;1800;ouverte
+REMONTEE;Croisée M3-P6;TELESIEGE;M3;P6;422;2;1500;ouverte
+INFRA;Salle hors-sac Refuge du Lac;SALLE_HORS_SAC;R1;ouverte
+INFRA;Salle hors-sac Refuge des Cimes;SALLE_HORS_SAC;R2;ouverte
+INFRA;Salle hors-sac Chalet des Mélèzes;SALLE_HORS_SAC;R3;ouverte
+INFRA;Salle hors-sac Refuge du Col;SALLE_HORS_SAC;R4;ouverte
+INFRA;Salle hors-sac Chalet du Replat;SALLE_HORS_SAC;R5;ouverte
+INFRA;Salle hors-sac Refuge Nord;SALLE_HORS_SAC;R6;ouverte
+INFRA;Sanitaires Station;SANITAIRES;F1;ouverte
+INFRA;Poste de secours Station;POSTE_SECOURS;F1;ouverte
+INFRA;Sanitaires Village;SANITAIRES;F2;ouverte
+INFRA;Poste de secours Village;POSTE_SECOURS;F2;ouverte

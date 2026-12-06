@@ -1,0 +1,20 @@
+# AVERTISSEMENT : domaine non fortement connexe avec les arcs praticables (téléski fermé)
+DOMAINE;Domaine du Col
+POINT;F;Front de neige;1650;oui;oui
+POINT;P;Plateau;2100;non;non
+POINT;J;Jonction;1900;non;non
+POINT;C;Col;2400;non;non
+POINT;R;Refuge;1900;non;oui
+PISTE;Bleue du Plateau;BLEU;ouverte
+TRONCON;Bleue du Plateau;P;J;900;4
+TRONCON;Bleue du Plateau;J;F;1400;3
+PISTE;Rouge du Col;ROUGE;ouverte
+TRONCON;Rouge du Col;C;J;1300;5
+PISTE;Noire du Col;NOIR;ouverte
+TRONCON;Noire du Col;C;J;1100;4
+PISTE;Verte du Refuge;VERT;ouverte
+TRONCON;Verte du Refuge;J;R;350;2
+TRONCON;Verte du Refuge;R;J;350;2
+REMONTEE;Telesiege du Front;TELESIEGE;F;P;1500;8;1800;ouverte
+REMONTEE;Teleski du Col;TELESKI;P;C;900;6;800;fermee
+INFRA;Salle hors-sac du Refuge;SALLE_HORS_SAC;R;ouverte
