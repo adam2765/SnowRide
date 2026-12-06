@@ -1,0 +1,127 @@
+.root {
+    -fx-background-color: #F6F1E3;
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 13px;
+    -fx-text-fill: #3B352B;
+}
+
+.label {
+    -fx-text-fill: #3B352B;
+}
+
+.menu-bar {
+    -fx-background-color: #EFE7D3;
+}
+
+.menu-bar .label {
+    -fx-text-fill: #3B352B;
+}
+
+.button {
+    -fx-background-color: #E7DDC4;
+    -fx-text-fill: #3B352B;
+    -fx-background-radius: 4;
+    -fx-padding: 6 14;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: #DCCFB0;
+}
+
+.button:disabled {
+    -fx-opacity: 0.5;
+}
+
+.button-accent {
+    -fx-background-color: #C1552B;
+    -fx-text-fill: white;
+}
+
+.button-accent:hover {
+    -fx-background-color: #A94722;
+}
+
+.text-field,
+.combo-box {
+    -fx-background-color: #FFFDF7;
+    -fx-border-color: #D8CDB4;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+}
+
+.combo-box .list-cell {
+    -fx-text-fill: #3B352B;
+}
+
+.tab-pane .tab {
+    -fx-background-color: #E7DDC4;
+    -fx-padding: 8 22;
+}
+
+.tab-pane .tab:selected {
+    -fx-background-color: #F6F1E3;
+}
+
+.tab-pane .tab .tab-label {
+    -fx-font-size: 14px;
+    -fx-text-fill: #3B352B;
+}
+
+.table-view {
+    -fx-background-color: #FBF7EC;
+    -fx-border-color: #D8CDB4;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: #EFE7D3;
+}
+
+.table-view .column-header {
+    -fx-background-color: transparent;
+}
+
+.table-view .column-header .label {
+    -fx-font-weight: bold;
+}
+
+.table-view .table-row-cell {
+    -fx-background-color: #FBF7EC;
+    -fx-border-color: transparent transparent #EDE4CF transparent;
+}
+
+.table-view .table-row-cell:odd {
+    -fx-background-color: #F7F1E1;
+}
+
+.table-view .table-row-cell:empty {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.table-view .placeholder .label {
+    -fx-text-fill: #6B6355;
+}
+
+.list-view {
+    -fx-background-color: #FBF7EC;
+    -fx-border-color: #D8CDB4;
+}
+
+.list-view .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: #3B352B;
+}
+
+.list-view .list-cell:filled:hover {
+    -fx-background-color: #EFE7D3;
+}
+
+.total {
+    -fx-font-weight: bold;
+}
+
+.statut {
+    -fx-background-color: #EFE7D3;
+    -fx-padding: 6 10;
+}
