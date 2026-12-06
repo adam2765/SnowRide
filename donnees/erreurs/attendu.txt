@@ -1,0 +1,24 @@
+# fichier;ligne attendue (0 = erreur globale);description
+point_en_double.txt;8;deux points ont le même identifiant (J)
+niveau_inconnu.txt;11;niveau de piste inconnu (VIOLET)
+etat_piste_inconnu.txt;13;état de piste inconnu (cassee)
+piste_inconnue.txt;16;un tronçon appartient à une piste non déclarée
+point_inconnu.txt;12;un tronçon part d'un point qui n'existe pas
+troncon_boucle.txt;17;un tronçon part et arrive au même point (piste verte)
+duree_nulle.txt;9;durée d'un tronçon égale à 0
+distance_negative.txt;10;distance négative
+troncon_qui_monte.txt;9;un tronçon de piste monte (du Front de neige au Plateau)
+troncon_plat_hors_verte.txt;12;tronçon plat sur une piste qui n'est pas verte (Jonction à Refuge, tous deux à 1900 m, sur la piste Rouge)
+type_remontee_inconnu.txt;19;type de remontée inconnu (TELEPORTEUR)
+etat_remontee_inconnu.txt;18;état de remontée inconnu (en panne)
+remontee_qui_descend.txt;19;une remontée descend du Col au Plateau
+capacite_nulle.txt;18;capacité de remontée égale à 0
+infra_invalide.txt;20;type d'infrastructure inconnu (PISCINE)
+mot_cle_inconnu.txt;21;mot-clé inconnu (SOMMET)
+ligne_mal_formee.txt;8;nombre de champs incorrect sur un point
+valeur_non_entiere.txt;8;altitude qui n'est pas un entier
+aucun_point.txt;0;le fichier ne déclare aucun point
+avert_aucun_front.txt;0;aucun front de neige (le domaine se charge quand même)
+avert_piste_sans_troncon.txt;0;une piste n'a aucun tronçon
+avert_non_connexe_ferme.txt;0;domaine non fortement connexe avec les arcs praticables (téléski fermé)
+avert_non_connexe.txt;0;domaine non fortement connexe même tout ouvert (le Hameau n'a aucune liaison)
