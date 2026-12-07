@@ -3,10 +3,10 @@ package snowride;
 import java.nio.file.Path;
 
 /**
- * Point d'entrée en ligne de commande de SnowRide.
+ * Point d'entrée console de SnowRide.
  *
- * <p>Le programme charge un fichier de domaine passé en argument et affiche le nombre de points
- * et le nombre d'arcs du graphe, ainsi que les éventuels avertissements de chargement.</p>
+ * <p>Usage : {@code java snowride.Main <fichier-domaine> [fichier-scenario]} ou
+ * {@code java snowride.Main <fichier-domaine> --scenario <fichier-scenario>}.</p>
  */
 public final class Main {
 
@@ -17,27 +17,26 @@ public final class Main {
     }
 
     /**
-     * Charge un domaine et affiche sa taille.
+     * Charge le domaine et lance la vue console.
      *
-     * @param args un unique argument : le chemin du fichier de domaine
+     * @param args fichier de domaine, puis scénario optionnel
      */
     public static void main(String[] args) {
-        if (args.length != 1) {
-            System.err.println("Usage : java snowride.Main <fichier>");
+        if (args.length < 1) {
+            System.err.println("Usage : java snowride.Main <domaine> [scenario]");
             System.exit(2);
             return;
         }
-
+        Path fichier = Path.of(args[0]);
+        Path scenario = null;
+        if (args.length >= 3 && args[1].equals("--scenario")) {
+            scenario = Path.of(args[2]);
+        } else if (args.length >= 2) {
+            scenario = Path.of(args[1]);
+        }
         try {
-            Domaine domaine = ChargeurDomaine.charger(Path.of(args[0]));
-            if (!domaine.nom().isEmpty()) {
-                System.out.println("Domaine : " + domaine.nom());
-            }
-            System.out.println("Nombre de points : " + domaine.nbPoints());
-            System.out.println("Nombre d'arcs : " + domaine.tousLesArcs().size());
-            for (String avertissement : domaine.avertissements()) {
-                System.out.println("Avertissement : " + avertissement);
-            }
+            Domaine domaine = ChargeurDomaine.charger(fichier);
+            new VueConsole(domaine, scenario).demarrer();
         } catch (FormatDomaineException e) {
             System.err.println("Erreur de format : " + e.getMessage());
             System.exit(1);
