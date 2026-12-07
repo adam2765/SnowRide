@@ -277,10 +277,11 @@ Le répertoire de travail doit rester la racine du projet pour que `donnees/` so
 
 ## Tests
 
-**30 tests JUnit 5** dans `tests/snowride/`, répartis en familles :
+**39 tests JUnit 5** dans `tests/snowride/`, répartis en familles :
 
 - algorithmes de graphe : `PlusCourtCheminTest`, `AccessibiliteTest`, `FlotMaxTest`, `ParcoursGlisseTest` ;
 - capacité et scénarios : `ChargeurAffluenceTest`, `AnalyseSaturationTest`, `StrategieCapaciteTest` ;
+- plan de tests du livrable 4 : `PlanTestsTest` (U-01, U-02, C-01, A-02, M-01, L-01, L-02, L-03, F-01) ;
 - données et robustesse : `ChargementErreursTest` (C-02, dossier `donnees/erreurs/`) et `PerformanceTest` (P-01, domaine 4).
 
 Après compilation du code, avec la console JUnit 5 autonome :
