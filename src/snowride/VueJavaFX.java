@@ -445,7 +445,11 @@ public class VueJavaFX extends Application implements Vue {
             protected void updateItem(Statut valeur, boolean vide) {
                 super.updateItem(valeur, vide);
                 getStyleClass().removeAll("statut-normale", "statut-tendue", "statut-saturee");
-                if (vide || valeur == null) {
+                if (vide) {
+                    setText(null);
+                    return;
+                }
+                if (valeur == null) {
                     setText("-");
                     return;
                 }

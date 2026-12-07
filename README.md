@@ -304,6 +304,8 @@ Le répertoire de travail doit rester la racine du projet pour que `donnees/` so
 - plan de tests du livrable 4 : `PlanTestsTest` (U-01, U-02, C-01, A-02, M-01, L-01, L-02, L-03, F-01) ;
 - données et robustesse : `ChargementErreursTest` (C-02, dossier `donnees/erreurs/`) et `PerformanceTest` (P-01, domaine 4).
 
+Les résultats détaillés des 25 cas du plan sont dans [`docs/resultats_tests.md`](docs/resultats_tests.md).
+
 Après compilation du code, avec la console JUnit 5 autonome :
 
 ```bash
