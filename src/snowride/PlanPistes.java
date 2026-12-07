@@ -35,7 +35,7 @@ public final class PlanPistes extends Canvas {
     private static final Color ROUGE = Color.web("#C62828");
     private static final Color NOIR = Color.web("#1A1A1A");
     private static final Color REMONTEE = Color.web("#777777");
-    private static final Color TRAJET = Color.web("#FF8C00", 0.30);
+    private static final Color TRAJET = Color.web("#FF8C00", 0.55);
     private static final Color ACCENT = Color.web("#C1552B");
     private static final Color TEXTE = Color.web("#3B352B");
     private static final double MARGE_GAUCHE = 78;
@@ -946,8 +946,8 @@ public final class PlanPistes extends Canvas {
         ligneLegende(g, x + 8, y + 53, NOIR, "Noir");
         ligneLegende(g, x + 8, y + 66, REMONTEE, "Remontée");
         g.setStroke(TRAJET);
-        g.setLineWidth(5);
-        g.strokeLine(x + 8, y + 78, x + 28, y + 78);
+        g.setLineWidth(8);
+        g.strokeLine(x + 8, y + 78, x + 30, y + 78);
         g.setFill(TEXTE);
         g.fillText("Trajet", x + 38, y + 81);
     }
