@@ -51,11 +51,11 @@ import javafx.stage.Stage;
 /**
  * Fenêtre JavaFX de SnowRide.
  *
- * <p>La vue se contente d'afficher et de transmettre les actions de l'utilisateur aux classes
- * métier : {@link ChargeurDomaine}, {@link PlusCourtChemin}, {@link ParcoursGlisse},
- * {@link FlotMax} et {@link PlanPistes}. Aucun algorithme de graphe n'est implémenté ici.</p>
+ * <p>La vue transmet les actions aux contrôleurs {@link ControleurUsager} et
+ * {@link ControleurGestionnaire}, et affiche les résultats reçus par l'interface {@link Vue}.
+ * Aucun algorithme de graphe n'est implémenté ici.</p>
  */
-public class VueJavaFX extends Application {
+public class VueJavaFX extends Application implements Vue {
 
     /**
      * Ligne du tableau des arcs d'un itinéraire.
@@ -116,8 +116,8 @@ public class VueJavaFX extends Application {
     private final Label statut = new Label("Aucun domaine chargé");
     private final Label synthese = new Label();
     private final Label scenario = new Label("Aucun scénario chargé");
-    private List<Demande> demandes = List.of();
-    private Path scenarioCharge;
+    private ControleurUsager controleurUsager;
+    private ControleurGestionnaire controleurGestionnaire;
 
     /**
      * Crée une fenêtre JavaFX vide ; les composants sont construits dans {@link #start(Stage)}.
@@ -567,25 +567,16 @@ public class VueJavaFX extends Application {
      */
     private void chercherItineraire() {
         if (domaine == null) {
-            info("SnowRide", "Ouvrez d'abord un domaine.");
+            afficherErreur("Ouvrez d'abord un domaine.");
             return;
         }
         if (depart < 0 || arrivee < 0) {
-            info("SnowRide", "Choisissez un départ et une arrivée.");
+            afficherErreur("Choisissez un départ et une arrivée.");
             return;
         }
-        Optional<Itineraire> resultat = PlusCourtChemin.chercher(domaine, depart, arrivee,
-                critereBox.getValue(), filtre());
-        if (resultat.isEmpty()) {
-            vider("Aucun itinéraire entre ces deux points.");
-            return;
-        }
-        Itineraire itineraire = resultat.orElseThrow();
-        remplirTable(itineraire.arcs());
-        total.setText("Total : " + sommeDuree(itineraire.arcs()) + " min — "
-                + compterDescentes(itineraire.arcs()) + " descente(s)");
-        planUsager.setTrajet(itineraire);
-        planGestionnaire.setTrajet(itineraire);
+        Niveau maximum = niveauBox.getValue();
+        Integer niveauMax = maximum == null ? null : maximum.ordinal();
+        controleurUsager.rechercherItineraire(depart, arrivee, critereBox.getValue(), niveauMax);
     }
 
     /**
@@ -593,47 +584,25 @@ public class VueJavaFX extends Application {
      */
     private void lancerParcours() {
         if (domaine == null) {
-            info("SnowRide", "Ouvrez d'abord un domaine.");
+            afficherErreur("Ouvrez d'abord un domaine.");
             return;
         }
         if (depart < 0) {
-            info("SnowRide", "Choisissez un point de départ.");
+            afficherErreur("Choisissez un point de départ.");
             return;
         }
         int duree;
         try {
             duree = Integer.parseInt(dureeField.getText().trim());
         } catch (NumberFormatException e) {
-            info("SnowRide", "Durée invalide : entrez un nombre de minutes.");
+            afficherErreur("Durée invalide : entrez un nombre de minutes.");
             return;
         }
         if (duree < 0) {
-            info("SnowRide", "La durée doit être positive.");
+            afficherErreur("La durée doit être positive.");
             return;
         }
-        ParcoursGlisse.Resultat resultat = ParcoursGlisse.chercher(domaine, depart, duree, true);
-        if (resultat.arcs().isEmpty()) {
-            vider("Aucun parcours de glisse pour cette durée.");
-            return;
-        }
-        remplirTable(resultat.arcs());
-        total.setText("Total : " + resultat.duree() + " min — "
-                + resultat.descentes() + " descente(s)");
-        Itineraire itineraire = new Itineraire(resultat.arcs(), resultat.duree());
-        planUsager.setTrajet(itineraire);
-        planGestionnaire.setTrajet(itineraire);
-    }
-
-    /**
-     * Construit le filtre d'arcs correspondant au niveau maximal choisi.
-     *
-     * @return le filtre d'arcs praticables et de niveau autorisé
-     */
-    private FiltreArcs filtre() {
-        Niveau maximum = niveauBox.getValue() == null ? Niveau.NOIR : niveauBox.getValue();
-        return arc -> arc.estPraticable()
-                && (!(arc instanceof TronconPiste troncon)
-                        || troncon.piste().niveau().ordinal() <= maximum.ordinal());
+        controleurUsager.rechercherParcours(depart, duree, true);
     }
 
     /**
@@ -748,12 +717,12 @@ public class VueJavaFX extends Application {
         arriveeBox.setValue(null);
         planUsager.setDomaine(domaine);
         planGestionnaire.setDomaine(domaine);
+        controleurUsager = new ControleurUsager(domaine, this);
+        controleurGestionnaire = new ControleurGestionnaire(domaine, this);
 
         tableUsager.getItems().clear();
         ajusterHauteurTable();
         total.setText("Total : —");
-        demandes = List.of();
-        scenarioCharge = null;
         remplirRemonteesSansAnalyse();
         listePistes.setItems(FXCollections.observableArrayList(domaine.pistes()));
         synthese.setText("");
@@ -820,11 +789,10 @@ public class VueJavaFX extends Application {
      * @throws FormatDomaineException si le fichier est invalide
      */
     public void chargerScenario(Path fichier) throws FormatDomaineException {
-        if (domaine == null) {
+        if (controleurGestionnaire == null) {
             throw new FormatDomaineException(0, "aucun domaine chargé");
         }
-        demandes = ChargeurAffluence.charger(fichier, domaine);
-        scenarioCharge = fichier;
+        controleurGestionnaire.chargerScenario(fichier);
         scenario.setText("Scénario : " + fichier.getFileName());
         synthese.setText("");
     }
@@ -832,42 +800,14 @@ public class VueJavaFX extends Application {
     /**
      * Analyse la capacité du domaine pour le scénario chargé.
      *
-     * <p>Remplit les charges, taux et statuts, marque la coupe minimale dans le tableau et sur
-     * la carte, puis affiche la synthèse sous le tableau.</p>
+     * <p>Délègue au contrôleur gestionnaire, qui transmet les indicateurs à la vue.</p>
      */
     public void analyserCapacite() {
-        if (domaine == null) {
-            info("SnowRide", "Ouvrez d'abord un domaine.");
+        if (controleurGestionnaire == null) {
+            afficherErreur("Ouvrez d'abord un domaine.");
             return;
         }
-        if (demandes.isEmpty()) {
-            info("SnowRide", "Chargez d'abord un scénario d'affluence.");
-            return;
-        }
-        AnalyseSaturation.Resultat resultat = AnalyseSaturation.analyserAvecDetail(domaine, demandes);
-        FlotMax.Resultat flot = FlotMax.calculer(domaine);
-        Set<Remontee> goulot = new HashSet<>(flot.coupeMinimale());
-
-        List<LigneRemontee> lignes = new ArrayList<>();
-        for (IndicateurRemontee indicateur : resultat.indicateurs()) {
-            lignes.add(new LigneRemontee(indicateur.remontee(),
-                    indicateur.remontee().capacite(),
-                    String.valueOf(indicateur.charge()),
-                    Math.round(indicateur.taux() * 100) + " %",
-                    indicateur.statut(),
-                    goulot.contains(indicateur.remontee())));
-        }
-        tableRemontees.getItems().setAll(lignes);
-        tableRemontees.refresh();
-        planGestionnaire.setRemonteesSaturees(goulot);
-
-        int nonServis = resultat.demandesNonServies().stream()
-                .mapToInt(Demande::skieursParHeure).sum();
-        String goulotTexte = goulot.isEmpty()
-                ? "aucun"
-                : goulot.stream().map(Remontee::nom).collect(Collectors.joining(", "));
-        synthese.setText("Flot maximum : " + flot.flotMax() + " skieurs/h, goulot : "
-                + goulotTexte + ", " + nonServis + " skieurs/h non servis");
+        controleurGestionnaire.analyserSaturation();
     }
 
     /**
@@ -886,11 +826,14 @@ public class VueJavaFX extends Application {
      * Affiche la comparaison des stratégies d'amélioration dans une fenêtre.
      */
     private void comparerAmeliorations() {
-        if (demandes.isEmpty()) {
-            info("SnowRide", "Chargez d'abord un scénario d'affluence.");
+        if (controleurGestionnaire == null) {
+            afficherErreur("Ouvrez d'abord un domaine.");
             return;
         }
-        List<StrategieCapacite.Bilan> bilans = StrategieCapacite.comparer(domaine, demandes);
+        List<StrategieCapacite.Bilan> bilans = controleurGestionnaire.comparerStrategies();
+        if (bilans.isEmpty()) {
+            return;
+        }
         TableView<StrategieCapacite.Bilan> table = new TableView<>();
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         table.getColumns().add(colonne("Stratégie", 240, StrategieCapacite.Bilan::strategie));
@@ -916,10 +859,14 @@ public class VueJavaFX extends Application {
      * @param ligne ligne du tableau des remontées
      */
     private void basculerRemontee(LigneRemontee ligne) {
-        Remontee remontee = ligne.remontee();
-        remontee.setOuverte(!remontee.estOuverte());
-        if (scenarioCharge != null && !demandes.isEmpty()) {
-            analyserCapacite();
+        String nom = ligne.nom();
+        if (ligne.remontee().estOuverte()) {
+            controleurGestionnaire.fermerRemontee(nom);
+        } else {
+            controleurGestionnaire.ouvrirRemontee(nom);
+        }
+        if (controleurGestionnaire.aUnScenario()) {
+            controleurGestionnaire.analyserSaturation();
         } else {
             remplirRemonteesSansAnalyse();
         }
@@ -932,14 +879,114 @@ public class VueJavaFX extends Application {
      * @param piste piste à basculer
      */
     private void basculerPiste(Piste piste) {
-        piste.setOuverte(!piste.estOuverte());
+        String nom = piste.nom();
+        if (piste.estOuverte()) {
+            controleurGestionnaire.fermerPiste(nom);
+        } else {
+            controleurGestionnaire.ouvrirPiste(nom);
+        }
         listePistes.refresh();
         planUsager.dessiner();
-        if (scenarioCharge != null && !demandes.isEmpty()) {
-            analyserCapacite();
+        if (controleurGestionnaire.aUnScenario()) {
+            controleurGestionnaire.analyserSaturation();
         } else {
             planGestionnaire.dessiner();
         }
+    }
+
+    /**
+     * Affiche un itinéraire dans le tableau et sur les cartes.
+     *
+     * @param itineraire itinéraire reçu du contrôleur
+     */
+    @Override
+    public void afficherItineraire(Itineraire itineraire) {
+        remplirTable(itineraire.arcs());
+        total.setText("Total : " + sommeDuree(itineraire.arcs()) + " min — "
+                + compterDescentes(itineraire.arcs()) + " descente(s)");
+        planUsager.setTrajet(itineraire);
+        planGestionnaire.setTrajet(itineraire);
+    }
+
+    /**
+     * Affiche un parcours de glisse dans le tableau et sur les cartes.
+     *
+     * @param resultat parcours reçu du contrôleur
+     */
+    @Override
+    public void afficherItineraire(ParcoursGlisse.Resultat resultat) {
+        remplirTable(resultat.arcs());
+        total.setText("Total : " + resultat.duree() + " min — "
+                + resultat.descentes() + " descente(s)");
+        Itineraire itineraire = new Itineraire(resultat.arcs(), resultat.duree());
+        planUsager.setTrajet(itineraire);
+        planGestionnaire.setTrajet(itineraire);
+    }
+
+    /**
+     * Affiche les points devenus inaccessibles après une fermeture.
+     *
+     * @param pointsInaccessibles points concernés
+     */
+    @Override
+    public void afficherConsequences(List<Point> pointsInaccessibles) {
+        String texte = pointsInaccessibles.isEmpty()
+                ? "Aucun point devenu inaccessible."
+                : "Points devenus inaccessibles : " + pointsInaccessibles.stream()
+                        .map(Point::id).collect(Collectors.joining(", "));
+        info("Conséquences d'une fermeture", texte);
+    }
+
+    /**
+     * Affiche les indicateurs de saturation et marque le goulot.
+     *
+     * @param indicateurs indicateurs reçus du contrôleur
+     */
+    @Override
+    public void afficherIndicateurs(List<IndicateurRemontee> indicateurs) {
+        Set<Remontee> goulot = new HashSet<>();
+        List<LigneRemontee> lignes = new ArrayList<>();
+        for (IndicateurRemontee indicateur : indicateurs) {
+            if (indicateur.dansCoupeMinimale()) {
+                goulot.add(indicateur.remontee());
+            }
+            lignes.add(new LigneRemontee(indicateur.remontee(),
+                    indicateur.remontee().capacite(),
+                    String.valueOf(indicateur.charge()),
+                    Math.round(indicateur.taux() * 100) + " %",
+                    indicateur.statut(),
+                    indicateur.dansCoupeMinimale()));
+        }
+        tableRemontees.getItems().setAll(lignes);
+        tableRemontees.refresh();
+        planGestionnaire.setRemonteesSaturees(goulot);
+
+        AnalyseSaturation.Resultat detail = controleurGestionnaire == null
+                ? null
+                : controleurGestionnaire.dernierResultat();
+        int nonServis = detail == null
+                ? 0
+                : detail.demandesNonServies().stream()
+                        .mapToInt(Demande::skieursParHeure).sum();
+        int flotMax = goulot.stream().mapToInt(Remontee::capacite).sum();
+        String goulotTexte = goulot.isEmpty()
+                ? "aucun"
+                : goulot.stream().map(Remontee::nom).collect(Collectors.joining(", "));
+        synthese.setText("Flot maximum : " + flotMax + " skieurs/h, goulot : "
+                + goulotTexte + ", " + nonServis + " skieurs/h non servis");
+    }
+
+    /**
+     * Affiche un message d'erreur.
+     *
+     * @param message message à afficher
+     */
+    @Override
+    public void afficherErreur(String message) {
+        if (message.startsWith("Aucun itinéraire") || message.startsWith("Aucun parcours")) {
+            vider(message);
+        }
+        info("SnowRide", message);
     }
 
     /**

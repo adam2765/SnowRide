@@ -193,6 +193,13 @@ maximal et le nombre de remontées saturées.
 - **Profil gestionnaire** : chargement d'un scénario d'affluence, analyse de capacité (charge, taux, statut, goulot) et fermeture ou réouverture des pistes et remontées.
 - **Comparaison** : bouton « Comparer les améliorations » (augmenter, doubler ou remplacer une remontée), avec flot maximum, goulot, taux maximum et remontées saturées.
 
+## Architecture MVC
+
+- **Modèle** : `Domaine` et ses classes (`Point`, `Arc`, `Piste`, `Remontee`) ; les algorithmes ne dépendent d'aucune vue.
+- **Vue** : interface `Vue`, implémentée par `VueJavaFX` et `VueConsole`.
+- **Contrôleurs** : `ControleurUsager` (itinéraire, parcours de glisse) et `ControleurGestionnaire` (fermetures, conséquences, saturation, stratégies).
+- **Lancement** : `Main` démarre la console ; la fenêtre JavaFX passe par les mêmes contrôleurs.
+
 ## Captures
 
 ### Domaine du Col
@@ -252,9 +259,21 @@ javac -encoding UTF-8 -d out (Get-ChildItem -Recurse src -Filter *.java).FullNam
 java -cp out snowride.Main donnees/domaine1_col.txt
 ```
 
-`Main` affiche le nombre de points et le nombre d'arcs du domaine chargé, ainsi que les
-avertissements éventuels. Une erreur de format est signalée avec son numéro de ligne et le
+`Main` lance la vue console : menus usager et gestionnaire, avec chargement optionnel d'un
+scénario d'affluence. Une erreur de format est signalée avec son numéro de ligne et le
 programme se termine avec le code 1.
+
+## Lancer la console
+
+Depuis la racine du projet, après compilation :
+
+```bash
+java -cp out snowride.Main donnees/domaine1_col.txt
+java -cp out snowride.Main donnees/domaine2_vallees.txt donnees/affluence_vallees_samedi.txt
+```
+
+Le premier argument est le fichier de domaine ; le second, optionnel, est le scénario
+d'affluence (ou `--scenario <fichier>`).
 
 ## Lancer l'interface
 
@@ -277,10 +296,11 @@ Le répertoire de travail doit rester la racine du projet pour que `donnees/` so
 
 ## Tests
 
-**39 tests JUnit 5** dans `tests/snowride/`, répartis en familles :
+**42 tests JUnit 5** dans `tests/snowride/`, répartis en familles :
 
 - algorithmes de graphe : `PlusCourtCheminTest`, `AccessibiliteTest`, `FlotMaxTest`, `ParcoursGlisseTest` ;
 - capacité et scénarios : `ChargeurAffluenceTest`, `AnalyseSaturationTest`, `StrategieCapaciteTest` ;
+- architecture MVC : `MvcTest` (I-01, M-02, F-02) ;
 - plan de tests du livrable 4 : `PlanTestsTest` (U-01, U-02, C-01, A-02, M-01, L-01, L-02, L-03, F-01) ;
 - données et robustesse : `ChargementErreursTest` (C-02, dossier `donnees/erreurs/`) et `PerformanceTest` (P-01, domaine 4).
 
