@@ -1,4 +1,4 @@
-# SnowRide
+﻿# SnowRide
 
 **SnowRide** est un projet de **théorie des graphes** réalisé en **Java** dans le cadre du
 semestre 1 de la 2ᵉ année du cycle ingénieur (**ECE ING2**, 2026-2027).
@@ -200,6 +200,33 @@ maximal et le nombre de remontées saturées.
 - **Contrôleurs** : `ControleurUsager` (itinéraire, parcours de glisse) et `ControleurGestionnaire` (fermetures, conséquences, saturation, stratégies).
 - **Lancement** : `Main` démarre la console ; la fenêtre JavaFX passe par les mêmes contrôleurs.
 
+## Extension E2 : demande en langage naturel
+
+L'extension E2 permet de saisir une demande libre (console : menu usager « d » ; JavaFX : champ
+« Demande libre »). Le LLM ne calcule jamais d'itinéraire : il traduit seulement la demande en
+critères, puis les algorithmes habituels font le calcul.
+
+Variables d'environnement :
+
+| Variable | Rôle |
+| --- | --- |
+| `SNOWRIDE_API_KEY` | clé d'API, obligatoire pour le LLM, jamais versionnée |
+| `SNOWRIDE_API_URL` | URL de l'API, défaut `https://api.deepseek.com/chat/completions` |
+| `SNOWRIDE_MODEL` | modèle, défaut `deepseek-chat` |
+
+Sans clé, le repli local `InterpreteurMotsCles` fonctionne hors ligne (noms de points,
+« pas de noire », « au plus rouge/bleu/vert », « distance », « boucle de N min », « retour »).
+
+Lancement en console sous PowerShell :
+
+```powershell
+$env:SNOWRIDE_API_KEY = "<votre-cle>"
+java -cp out snowride.Main donnees/domaine1_col.txt
+```
+
+Dans IntelliJ : **Run → Edit Configurations → SnowRide JavaFX → Environment variables**, ajouter
+`SNOWRIDE_API_KEY=<votre-cle>` (et éventuellement `SNOWRIDE_API_URL` et `SNOWRIDE_MODEL`).
+
 ## Captures
 
 ### Domaine du Col
@@ -296,11 +323,12 @@ Le répertoire de travail doit rester la racine du projet pour que `donnees/` so
 
 ## Tests
 
-**42 tests JUnit 5** dans `tests/snowride/`, répartis en familles :
+**50 tests JUnit 5** dans `tests/snowride/`, répartis en familles :
 
 - algorithmes de graphe : `PlusCourtCheminTest`, `AccessibiliteTest`, `FlotMaxTest`, `ParcoursGlisseTest` ;
 - capacité et scénarios : `ChargeurAffluenceTest`, `AnalyseSaturationTest`, `StrategieCapaciteTest` ;
 - architecture MVC : `MvcTest` (I-01, M-02, F-02) ;
+- extension E2 : `InterpreteurLLMTest` (serveur local, 6 tests) et `InterpreteurMotsClesTest` (2 tests) ;
 - plan de tests du livrable 4 : `PlanTestsTest` (U-01, U-02, C-01, A-02, M-01, L-01, L-02, L-03, F-01) ;
 - données et robustesse : `ChargementErreursTest` (C-02, dossier `donnees/erreurs/`) et `PerformanceTest` (P-01, domaine 4).
 
@@ -318,3 +346,4 @@ Sous Windows, utiliser `;` au lieu de `:` comme séparateur de chemins de classe
 ## Licence
 
 Projet académique — ECE ING2, 2026-2027.
+
