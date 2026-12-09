@@ -65,11 +65,13 @@ public final class VueConsole implements Vue {
             System.out.println("1. État du domaine");
             System.out.println("2. Rechercher un itinéraire");
             System.out.println("3. Parcours de glisse");
+            System.out.println("d. Demande en langage naturel (extension E2)");
             System.out.println("0. Retour");
             switch (lire("Choix : ")) {
                 case "1" -> System.out.println(usager.consulterEtat());
                 case "2" -> itineraire();
                 case "3" -> parcours();
+                case "d", "D", "4" -> usager.rechercherParDemande(lire("Votre demande : "));
                 case "0" -> retour = true;
                 default -> System.out.println("Choix invalide.");
             }

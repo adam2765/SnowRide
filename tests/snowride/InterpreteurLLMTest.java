@@ -1,0 +1,150 @@
+package snowride;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.io.IOException;
+import java.io.OutputStream;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import com.sun.net.httpserver.HttpServer;
+
+/**
+ * Tests de l'interpréteur LLM avec un serveur HTTP local (aucun appel réseau réel).
+ */
+class InterpreteurLLMTest {
+
+    private HttpServer serveur;
+    private String url;
+
+    @BeforeEach
+    void demarrerServeur() throws IOException {
+        serveur = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        url = "http://127.0.0.1:" + serveur.getAddress().getPort() + "/chat/completions";
+    }
+
+    @AfterEach
+    void arreterServeur() {
+        if (serveur != null) {
+            serveur.stop(0);
+        }
+    }
+
+    @Test
+    @DisplayName("Réponse LLM valide : demande interprétée et validée")
+    void reponseValide() throws Exception {
+        repondre("{\"type\":\"ITINERAIRE\",\"depart\":\"C\",\"arrivee\":\"F\","
+                + "\"critere\":\"DUREE\",\"niveauMax\":null,\"dureeMax\":null,\"retour\":false}");
+        Domaine domaine = domaineCol();
+
+        DemandeInterpretee demande = interpreteur("cle-test").interpreter(
+                "du Col au Front de neige", domaine);
+
+        assertEquals(TypeDemande.ITINERAIRE, demande.type());
+        assertEquals("C", demande.depart());
+        assertEquals("F", demande.arrivee());
+        assertEquals(Critere.DUREE, demande.critere());
+        assertNull(demande.niveauMax());
+        assertNull(demande.dureeMax());
+        assertFalse(demande.retour());
+    }
+
+    @Test
+    @DisplayName("Point inconnu : critères rejetés")
+    void pointInconnu() throws Exception {
+        repondre("{\"type\":\"ITINERAIRE\",\"depart\":\"Z\",\"arrivee\":\"F\","
+                + "\"critere\":\"DUREE\",\"niveauMax\":null,\"dureeMax\":null,\"retour\":false}");
+
+        InterpretationException erreur = assertThrows(InterpretationException.class,
+                () -> interpreteur("cle-test").interpreter("demande", domaineCol()));
+        assertEquals(InterpretationException.MESSAGE_REJET, erreur.getMessage());
+    }
+
+    @Test
+    @DisplayName("JSON invalide : critères rejetés")
+    void jsonInvalide() throws Exception {
+        repondre("ceci n'est pas du JSON");
+
+        InterpretationException erreur = assertThrows(InterpretationException.class,
+                () -> interpreteur("cle-test").interpreter("demande", domaineCol()));
+        assertEquals(InterpretationException.MESSAGE_REJET, erreur.getMessage());
+    }
+
+    @Test
+    @DisplayName("Valeur hors limites : durée nulle refusée")
+    void valeurHorsLimites() throws Exception {
+        repondre("{\"type\":\"PARCOURS\",\"depart\":\"F\",\"arrivee\":null,"
+                + "\"critere\":\"DUREE\",\"niveauMax\":null,\"dureeMax\":0,\"retour\":true}");
+
+        InterpretationException erreur = assertThrows(InterpretationException.class,
+                () -> interpreteur("cle-test").interpreter("boucle de 0 min", domaineCol()));
+        assertEquals(InterpretationException.MESSAGE_REJET, erreur.getMessage());
+    }
+
+    @Test
+    @DisplayName("Clé absente : service indisponible")
+    void cleAbsente() throws Exception {
+        InterpretationException erreur = assertThrows(InterpretationException.class,
+                () -> interpreteur(null).interpreter("demande", domaineCol()));
+        assertEquals(InterpretationException.MESSAGE_INDISPONIBLE, erreur.getMessage());
+    }
+
+    @Test
+    @DisplayName("API injoignable : service indisponible")
+    void apiInjoignable() throws Exception {
+        InterpreteurLLM interpreteur = new InterpreteurLLM("cle-test",
+                "http://127.0.0.1:1/chat/completions", "modele-test");
+
+        InterpretationException erreur = assertThrows(InterpretationException.class,
+                () -> interpreteur.interpreter("demande", domaineCol()));
+        assertEquals(InterpretationException.MESSAGE_INDISPONIBLE, erreur.getMessage());
+    }
+
+    /**
+     * Crée un interpréteur dirigé vers le serveur local.
+     *
+     * @param cle clé d'API
+     * @return l'interpréteur
+     */
+    private InterpreteurLLM interpreteur(String cle) {
+        return new InterpreteurLLM(cle, url, "modele-test");
+    }
+
+    /**
+     * Configure le serveur pour renvoyer un contenu donné.
+     *
+     * @param contenu contenu du message assistant
+     */
+    private void repondre(String contenu) {
+        String enveloppe = "{\"choices\":[{\"message\":{\"content\":"
+                + JsonPlat.chaine(contenu) + "}}]}";
+        serveur.createContext("/chat/completions", echange -> {
+            byte[] corps = enveloppe.getBytes(StandardCharsets.UTF_8);
+            echange.getResponseHeaders().add("Content-Type", "application/json");
+            echange.sendResponseHeaders(200, corps.length);
+            try (OutputStream sortie = echange.getResponseBody()) {
+                sortie.write(corps);
+            }
+        });
+        serveur.start();
+    }
+
+    /**
+     * Charge le domaine du Col.
+     *
+     * @return le domaine
+     * @throws Exception en cas d'erreur de lecture
+     */
+    private Domaine domaineCol() throws Exception {
+        return ChargeurDomaine.charger(Path.of("donnees", "domaine1_col.txt"));
+    }
+}
