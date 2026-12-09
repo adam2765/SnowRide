@@ -16,14 +16,17 @@ import java.util.Map;
  * <p>Configuration par variables d'environnement : {@code SNOWRIDE_API_KEY} (obligatoire),
  * {@code SNOWRIDE_API_URL} (défaut {@value #URL_DEFAUT}) et {@code SNOWRIDE_MODEL} (défaut
  * {@value #MODELE_DEFAUT}). La clé n'est jamais journalisée ni écrite dans le dépôt.</p>
+ *
+ * <p>Tout fournisseur compatible OpenAI (OpenRouter, DeepSeek, Google, OpenAI) fonctionne en
+ * changeant ces deux variables.</p>
  */
 public final class InterpreteurLLM implements InterpreteurRequete {
 
     /** URL par défaut de l'API. */
-    public static final String URL_DEFAUT = "https://api.deepseek.com/chat/completions";
+    public static final String URL_DEFAUT = "https://openrouter.ai/api/v1/chat/completions";
 
     /** Modèle par défaut. */
-    public static final String MODELE_DEFAUT = "deepseek-chat";
+    public static final String MODELE_DEFAUT = "anthropic/claude-haiku-5.5";
 
     private final String cle;
     private final String url;

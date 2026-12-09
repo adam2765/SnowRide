@@ -211,8 +211,11 @@ Variables d'environnement :
 | Variable | Rôle |
 | --- | --- |
 | `SNOWRIDE_API_KEY` | clé d'API, obligatoire pour le LLM, jamais versionnée |
-| `SNOWRIDE_API_URL` | URL de l'API, défaut `https://api.deepseek.com/chat/completions` |
-| `SNOWRIDE_MODEL` | modèle, défaut `deepseek-chat` |
+| `SNOWRIDE_API_URL` | URL de l'API, défaut `https://openrouter.ai/api/v1/chat/completions` |
+| `SNOWRIDE_MODEL` | modèle, défaut `anthropic/claude-haiku-5.5` |
+
+Les valeurs par défaut visent OpenRouter. Tout fournisseur compatible OpenAI (OpenRouter,
+DeepSeek, Google, OpenAI) fonctionne en changeant `SNOWRIDE_API_URL` et `SNOWRIDE_MODEL`.
 
 Sans clé, le repli local `InterpreteurMotsCles` fonctionne hors ligne (noms de points,
 « pas de noire », « au plus rouge/bleu/vert », « distance », « boucle de N min », « retour »).

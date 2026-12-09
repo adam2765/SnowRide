@@ -10,3 +10,4 @@
 8. `ControleurUsager.rechercherParDemande` transmet ensuite aux méthodes existantes `rechercherItineraire` ou `rechercherParcours`.
 9. Les algorithmes (`PlusCourtChemin`, `ParcoursGlisse`) font le calcul, comme pour une saisie classique.
 10. La clé `SNOWRIDE_API_KEY` n'est jamais écrite dans le dépôt ni dans les logs.
+11. Valeurs par défaut : OpenRouter (`https://openrouter.ai/api/v1/chat/completions`) et le modèle `anthropic/claude-haiku-5.5` ; tout fournisseur compatible OpenAI (OpenRouter, DeepSeek, Google, OpenAI) fonctionne en changeant `SNOWRIDE_API_URL` et `SNOWRIDE_MODEL`.
