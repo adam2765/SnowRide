@@ -260,6 +260,8 @@ Dans IntelliJ : **Run → Edit Configurations → SnowRide JavaFX → Environmen
 La documentation est organisée par rendu dans `docs/` (`rendu1/`, `rendu2/`, `rendu3/`,
 `rendu4/`, `rendu_final/`).
 
+Les archives des rendus disponibles sont dans [`docs/rendus/`](docs/rendus/).
+
 ## Prérequis
 
 | Outil | Version | Utilisation |
