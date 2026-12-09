@@ -14,16 +14,44 @@ public final class ControleurUsager {
 
     private final Domaine domaine;
     private final Vue vue;
+    private final InterpreteurRequete interpreteur;
 
     /**
-     * Crée un contrôleur usager.
+     * Crée un contrôleur usager avec l'interpréteur adapté à l'environnement.
+     *
+     * <p>Le LLM est utilisé si {@code SNOWRIDE_API_KEY} est définie ; sinon le repli local par
+     * mots-clés est utilisé.</p>
      *
      * @param domaine domaine consulté
      * @param vue     vue à notifier
      */
     public ControleurUsager(Domaine domaine, Vue vue) {
+        this(domaine, vue, creerInterpreteur());
+    }
+
+    /**
+     * Crée un contrôleur usager avec un interpréteur explicite.
+     *
+     * @param domaine    domaine consulté
+     * @param vue        vue à notifier
+     * @param interpreteur interpréteur de demandes
+     */
+    public ControleurUsager(Domaine domaine, Vue vue, InterpreteurRequete interpreteur) {
         this.domaine = domaine;
         this.vue = vue;
+        this.interpreteur = interpreteur;
+    }
+
+    /**
+     * Choisit l'interpréteur selon la présence de la clé d'API.
+     *
+     * @return un interpréteur LLM ou le repli local
+     */
+    private static InterpreteurRequete creerInterpreteur() {
+        String cle = System.getenv("SNOWRIDE_API_KEY");
+        return cle == null || cle.isBlank()
+                ? new InterpreteurMotsCles()
+                : new InterpreteurLLM();
     }
 
     /**
@@ -115,6 +143,54 @@ public final class ControleurUsager {
         }
         vue.afficherItineraire(resultat);
         return Optional.of(resultat);
+    }
+
+    /**
+     * Interprète une demande libre sans lancer la recherche.
+     *
+     * @param texte demande de l'usager
+     * @return la demande interprétée, ou vide en cas d'erreur
+     */
+    public Optional<DemandeInterpretee> interpreterDemande(String texte) {
+        try {
+            return Optional.of(interpreteur.interpreter(texte, domaine));
+        } catch (InterpretationException e) {
+            vue.afficherErreur(e.getMessage());
+            return Optional.empty();
+        }
+    }
+
+    /**
+     * Interprète une demande libre puis lance la recherche correspondante.
+     *
+     * @param texte demande de l'usager
+     */
+    public void rechercherParDemande(String texte) {
+        interpreterDemande(texte).ifPresent(this::executerDemande);
+    }
+
+    /**
+     * Exécute une demande déjà interprétée.
+     *
+     * @param demande demande validée
+     */
+    public void executerDemande(DemandeInterpretee demande) {
+        int depart = domaine.indexPoint(demande.depart());
+        if (depart < 0) {
+            vue.afficherErreur(InterpretationException.MESSAGE_REJET);
+            return;
+        }
+        if (demande.type() == TypeDemande.ITINERAIRE) {
+            int arrivee = domaine.indexPoint(demande.arrivee());
+            if (arrivee < 0) {
+                vue.afficherErreur(InterpretationException.MESSAGE_REJET);
+                return;
+            }
+            Integer niveau = demande.niveauMax() == null ? null : demande.niveauMax().ordinal();
+            rechercherItineraire(depart, arrivee, demande.critere(), niveau);
+        } else {
+            rechercherParcours(depart, demande.dureeMax(), demande.retour());
+        }
     }
 
     /**

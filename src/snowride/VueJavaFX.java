@@ -213,9 +213,8 @@ public class VueJavaFX extends Application implements Vue {
         TextField demande = new TextField();
         demande.setPromptText("Demande libre");
         demande.setPrefWidth(280);
-        // TODO : activer quand InterpreteurRequete (avec repli InterpreteurMotsCles) sera disponible.
         Button interpreter = new Button("Interpréter");
-        interpreter.setDisable(true);
+        interpreter.setOnAction(e -> interpreterDemande(demande.getText()));
         Region espace = new Region();
         HBox.setHgrow(espace, Priority.ALWAYS);
 
@@ -564,6 +563,29 @@ public class VueJavaFX extends Application implements Vue {
         depart = departBox.getValue() == null ? -1 : departBox.getValue().indice();
         arrivee = arriveeBox.getValue() == null ? -1 : arriveeBox.getValue().indice();
         synchroniser();
+    }
+
+    /**
+     * Interprète une demande libre, remplit les critères puis lance la recherche.
+     *
+     * @param texte demande saisie par l'usager
+     */
+    private void interpreterDemande(String texte) {
+        if (controleurUsager == null || domaine == null) {
+            afficherErreur("Ouvrez d'abord un domaine.");
+            return;
+        }
+        Optional<DemandeInterpretee> resultat = controleurUsager.interpreterDemande(texte);
+        if (resultat.isEmpty()) {
+            return;
+        }
+        DemandeInterpretee demande = resultat.get();
+        depart = domaine.indexPoint(demande.depart());
+        arrivee = demande.arrivee() == null ? -1 : domaine.indexPoint(demande.arrivee());
+        critereBox.setValue(demande.critere());
+        niveauBox.setValue(demande.niveauMax() == null ? Niveau.NOIR : demande.niveauMax());
+        synchroniser();
+        controleurUsager.executerDemande(demande);
     }
 
     /**

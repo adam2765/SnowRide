@@ -1,7 +1,7 @@
-# Résultats des tests — SnowRide
+﻿# Résultats des tests — SnowRide
 
 Exécution du **7 décembre 2026** avec `junit-platform-console-standalone` (JUnit 5), depuis la
-racine du projet : **42 tests exécutés, 42 réussis, 0 échec**.
+racine du projet : **50 tests exécutés, 50 réussis, 0 échec**.
 
 Les cas marqués « manuel » ont été vérifiés en console le même jour. Un OK n'est inscrit que si
 le test JUnit a réellement tourné vert ou si la vérification manuelle a été effectuée.
@@ -33,3 +33,4 @@ le test JUnit a réellement tourné vert ou si la vérification manuelle a été
 | F-01 | Cas UC3, rechercher un itinéraire | `PlanTestsTest#itineraireRefugeVersCol` | Refuge → Col : 4 étapes, 19 min, 1 descente | OK |
 | F-02 | Indicateurs de saturation | `MvcTest#f02IndicateursTransmisParGestionnaire` + manuel console | Tableau K-03 transmis ; menu usager sans analyse de saturation | OK |
 | P-01 | Temps du parcours de glisse | `PerformanceTest` (2 tests) | Domaine 4 chargé ; boucles de 20 et 30 min en moins de 5 s | OK |
+
