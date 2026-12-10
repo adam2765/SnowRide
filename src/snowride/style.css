@@ -121,6 +121,11 @@
     -fx-font-weight: bold;
 }
 
+.source {
+    -fx-font-size: 10px;
+    -fx-text-fill: #6B6355;
+}
+
 .statut {
     -fx-background-color: #EFE7D3;
     -fx-padding: 6 10;

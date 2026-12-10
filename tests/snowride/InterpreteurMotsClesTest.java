@@ -3,6 +3,8 @@ package snowride;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -22,14 +24,16 @@ class InterpreteurMotsClesTest {
         Domaine domaine = ChargeurDomaine.charger(Path.of("donnees", "domaine1_col.txt"));
         InterpreteurMotsCles interpreteur = new InterpreteurMotsCles();
 
-        DemandeInterpretee demande = interpreteur.interpreter(
+        Interpretation interpretation = interpreteur.interpreterAvecDetails(
                 "du Col au Front de neige, pas de noire", domaine);
+        DemandeInterpretee demande = interpretation.demande();
 
         assertEquals(TypeDemande.ITINERAIRE, demande.type());
         assertEquals("C", demande.depart());
         assertEquals("F", demande.arrivee());
         assertEquals(Niveau.ROUGE, demande.niveauMax());
         assertNull(demande.dureeMax());
+        assertTrue(interpretation.description().contains("mots-clés (repli)"));
 
         VueFactice vue = new VueFactice();
         ControleurUsager controleur = new ControleurUsager(domaine, vue, interpreteur);
@@ -54,6 +58,29 @@ class InterpreteurMotsClesTest {
         assertNull(demande.arrivee());
         assertEquals(30, demande.dureeMax());
         assertEquals(true, demande.retour());
+    }
+
+    @Test
+    @DisplayName("« débutant » donne un niveau maximal BLEU")
+    void debutantDonneBleu() throws Exception {
+        Domaine domaine = ChargeurDomaine.charger(Path.of("donnees", "domaine1_col.txt"));
+
+        DemandeInterpretee demande = new InterpreteurMotsCles().interpreter(
+                "du Col au Front de neige, débutant", domaine);
+
+        assertEquals(Niveau.BLEU, demande.niveauMax());
+    }
+
+    @Test
+    @DisplayName("Rejet mots-clés : raison précise quand l'arrivée manque")
+    void rejetAvecRaison() throws Exception {
+        Domaine domaine = ChargeurDomaine.charger(Path.of("donnees", "domaine1_col.txt"));
+
+        InterpretationException erreur = assertThrows(InterpretationException.class,
+                () -> new InterpreteurMotsCles().interpreter("du Col", domaine));
+
+        assertTrue(erreur.getMessage().startsWith(InterpretationException.MESSAGE_REJET));
+        assertTrue(erreur.getMessage().contains("arrivée manquante"));
     }
 
     /**

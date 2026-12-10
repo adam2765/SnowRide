@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.io.OutputStream;
@@ -43,51 +44,84 @@ class InterpreteurLLMTest {
     @DisplayName("Réponse LLM valide : demande interprétée et validée")
     void reponseValide() throws Exception {
         repondre("{\"type\":\"ITINERAIRE\",\"depart\":\"C\",\"arrivee\":\"F\","
-                + "\"critere\":\"DUREE\",\"niveauMax\":null,\"dureeMax\":null,\"retour\":false}");
+                + "\"critere\":\"DUREE\",\"niveauMax\":\"ROUGE\",\"dureeMax\":null,\"retour\":false}");
         Domaine domaine = domaineCol();
 
-        DemandeInterpretee demande = interpreteur("cle-test").interpreter(
+        Interpretation interpretation = interpreteur("cle-test").interpreterAvecDetails(
                 "du Col au Front de neige", domaine);
+        DemandeInterpretee demande = interpretation.demande();
 
         assertEquals(TypeDemande.ITINERAIRE, demande.type());
         assertEquals("C", demande.depart());
         assertEquals("F", demande.arrivee());
         assertEquals(Critere.DUREE, demande.critere());
-        assertNull(demande.niveauMax());
+        assertEquals(Niveau.ROUGE, demande.niveauMax());
         assertNull(demande.dureeMax());
         assertFalse(demande.retour());
+        assertEquals("LLM", interpretation.source());
+        assertEquals("modele-test", interpretation.modele());
+        assertTrue(interpretation.description().startsWith("interprété par LLM"));
+        assertTrue(interpretation.dureeSecondes() >= 0);
     }
 
     @Test
-    @DisplayName("Point inconnu : critères rejetés")
+    @DisplayName("Point inconnu : critères rejetés avec la raison")
     void pointInconnu() throws Exception {
         repondre("{\"type\":\"ITINERAIRE\",\"depart\":\"Z\",\"arrivee\":\"F\","
                 + "\"critere\":\"DUREE\",\"niveauMax\":null,\"dureeMax\":null,\"retour\":false}");
 
         InterpretationException erreur = assertThrows(InterpretationException.class,
                 () -> interpreteur("cle-test").interpreter("demande", domaineCol()));
-        assertEquals(InterpretationException.MESSAGE_REJET, erreur.getMessage());
+        assertTrue(erreur.getMessage().startsWith(InterpretationException.MESSAGE_REJET));
+        assertTrue(erreur.getMessage().contains("point inconnu : Z"));
     }
 
     @Test
-    @DisplayName("JSON invalide : critères rejetés")
+    @DisplayName("JSON invalide : critères rejetés avec la raison")
     void jsonInvalide() throws Exception {
         repondre("ceci n'est pas du JSON");
 
         InterpretationException erreur = assertThrows(InterpretationException.class,
                 () -> interpreteur("cle-test").interpreter("demande", domaineCol()));
-        assertEquals(InterpretationException.MESSAGE_REJET, erreur.getMessage());
+        assertTrue(erreur.getMessage().startsWith(InterpretationException.MESSAGE_REJET));
+        assertTrue(erreur.getMessage().contains("JSON invalide"));
     }
 
     @Test
-    @DisplayName("Valeur hors limites : durée nulle refusée")
+    @DisplayName("Valeur hors limites : durée nulle refusée avec la raison")
     void valeurHorsLimites() throws Exception {
         repondre("{\"type\":\"PARCOURS\",\"depart\":\"F\",\"arrivee\":null,"
                 + "\"critere\":\"DUREE\",\"niveauMax\":null,\"dureeMax\":0,\"retour\":true}");
 
         InterpretationException erreur = assertThrows(InterpretationException.class,
                 () -> interpreteur("cle-test").interpreter("boucle de 0 min", domaineCol()));
-        assertEquals(InterpretationException.MESSAGE_REJET, erreur.getMessage());
+        assertTrue(erreur.getMessage().startsWith(InterpretationException.MESSAGE_REJET));
+        assertTrue(erreur.getMessage().contains("durée"));
+    }
+
+    @Test
+    @DisplayName("Niveau invalide : critères rejetés avec la raison")
+    void niveauInvalide() throws Exception {
+        repondre("{\"type\":\"ITINERAIRE\",\"depart\":\"C\",\"arrivee\":\"F\","
+                + "\"critere\":\"DUREE\",\"niveauMax\":\"MARRON\",\"dureeMax\":null,"
+                + "\"retour\":false}");
+
+        InterpretationException erreur = assertThrows(InterpretationException.class,
+                () -> interpreteur("cle-test").interpreter("demande", domaineCol()));
+        assertTrue(erreur.getMessage().startsWith(InterpretationException.MESSAGE_REJET));
+        assertTrue(erreur.getMessage().contains("niveau invalide : MARRON"));
+    }
+
+    @Test
+    @DisplayName("Critère manquant : critères rejetés avec la raison")
+    void critereManquant() throws Exception {
+        repondre("{\"type\":\"ITINERAIRE\",\"depart\":\"C\",\"arrivee\":\"F\","
+                + "\"niveauMax\":null,\"dureeMax\":null,\"retour\":false}");
+
+        InterpretationException erreur = assertThrows(InterpretationException.class,
+                () -> interpreteur("cle-test").interpreter("demande", domaineCol()));
+        assertTrue(erreur.getMessage().startsWith(InterpretationException.MESSAGE_REJET));
+        assertTrue(erreur.getMessage().contains("critère manquant"));
     }
 
     @Test

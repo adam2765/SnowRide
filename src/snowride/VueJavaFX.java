@@ -116,6 +116,7 @@ public class VueJavaFX extends Application implements Vue {
     private final Label statut = new Label("Aucun domaine chargé");
     private final Label synthese = new Label();
     private final Label scenario = new Label("Aucun scénario chargé");
+    private final Label sourceInterpretation = new Label();
     private ControleurUsager controleurUsager;
     private ControleurGestionnaire controleurGestionnaire;
 
@@ -221,7 +222,8 @@ public class VueJavaFX extends Application implements Vue {
         HBox secondeLigne = new HBox(8,
                 new Label("Niveau maximal"), niveauBox, chercher,
                 espace,
-                new Label("Demande libre"), demande, interpreter);
+                new Label("Demande libre"), demande, interpreter, sourceInterpretation);
+        sourceInterpretation.getStyleClass().add("source");
         secondeLigne.setPadding(new Insets(6, 8, 8, 8));
         secondeLigne.setAlignment(Pos.CENTER_LEFT);
 
@@ -575,11 +577,13 @@ public class VueJavaFX extends Application implements Vue {
             afficherErreur("Ouvrez d'abord un domaine.");
             return;
         }
-        Optional<DemandeInterpretee> resultat = controleurUsager.interpreterDemande(texte);
+        Optional<Interpretation> resultat = controleurUsager.interpreterDemandeDetaillee(texte);
         if (resultat.isEmpty()) {
             return;
         }
-        DemandeInterpretee demande = resultat.get();
+        Interpretation interpretation = resultat.get();
+        sourceInterpretation.setText(interpretation.description());
+        DemandeInterpretee demande = interpretation.demande();
         depart = domaine.indexPoint(demande.depart());
         arrivee = demande.arrivee() == null ? -1 : domaine.indexPoint(demande.arrivee());
         critereBox.setValue(demande.critere());
@@ -753,6 +757,7 @@ public class VueJavaFX extends Application implements Vue {
         listePistes.setItems(FXCollections.observableArrayList(domaine.pistes()));
         synthese.setText("");
         scenario.setText("Aucun scénario chargé");
+        sourceInterpretation.setText("");
         majStatut();
     }
 

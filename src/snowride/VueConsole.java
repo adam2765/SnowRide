@@ -71,7 +71,7 @@ public final class VueConsole implements Vue {
                 case "1" -> System.out.println(usager.consulterEtat());
                 case "2" -> itineraire();
                 case "3" -> parcours();
-                case "d", "D", "4" -> usager.rechercherParDemande(lire("Votre demande : "));
+                case "d", "D", "4" -> demandeLibre();
                 case "0" -> retour = true;
                 default -> System.out.println("Choix invalide.");
             }
@@ -134,6 +134,17 @@ public final class VueConsole implements Vue {
         int duree = lireEntier("Durée maximale (minutes) : ");
         boolean retour = lire("Retour au départ (o/n) : ").equalsIgnoreCase("o");
         usager.rechercherParcours(depart, duree, retour);
+    }
+
+    /**
+     * Demande libre : affiche la source puis exécute la recherche.
+     */
+    private void demandeLibre() {
+        String texte = lire("Votre demande : ");
+        usager.interpreterDemandeDetaillee(texte).ifPresent(interpretation -> {
+            System.out.println(interpretation.description());
+            usager.executerDemande(interpretation.demande());
+        });
     }
 
     /**

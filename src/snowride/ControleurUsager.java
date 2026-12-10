@@ -146,14 +146,14 @@ public final class ControleurUsager {
     }
 
     /**
-     * Interprète une demande libre sans lancer la recherche.
+     * Interprète une demande libre et conserve la source, le modèle et la durée.
      *
      * @param texte demande de l'usager
-     * @return la demande interprétée, ou vide en cas d'erreur
+     * @return l'interprétation complète, ou vide en cas d'erreur
      */
-    public Optional<DemandeInterpretee> interpreterDemande(String texte) {
+    public Optional<Interpretation> interpreterDemandeDetaillee(String texte) {
         try {
-            return Optional.of(interpreteur.interpreter(texte, domaine));
+            return Optional.of(interpreteur.interpreterAvecDetails(texte, domaine));
         } catch (InterpretationException e) {
             vue.afficherErreur(e.getMessage());
             return Optional.empty();
@@ -161,12 +161,25 @@ public final class ControleurUsager {
     }
 
     /**
+     * Interprète une demande libre sans lancer la recherche.
+     *
+     * @param texte demande de l'usager
+     * @return la demande interprétée, ou vide en cas d'erreur
+     */
+    public Optional<DemandeInterpretee> interpreterDemande(String texte) {
+        return interpreterDemandeDetaillee(texte).map(Interpretation::demande);
+    }
+
+    /**
      * Interprète une demande libre puis lance la recherche correspondante.
      *
      * @param texte demande de l'usager
+     * @return l'interprétation avec sa source, ou vide en cas d'erreur
      */
-    public void rechercherParDemande(String texte) {
-        interpreterDemande(texte).ifPresent(this::executerDemande);
+    public Optional<Interpretation> rechercherParDemande(String texte) {
+        Optional<Interpretation> resultat = interpreterDemandeDetaillee(texte);
+        resultat.ifPresent(interpretation -> executerDemande(interpretation.demande()));
+        return resultat;
     }
 
     /**
