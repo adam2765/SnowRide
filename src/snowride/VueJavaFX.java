@@ -222,12 +222,17 @@ public class VueJavaFX extends Application implements Vue {
         HBox secondeLigne = new HBox(8,
                 new Label("Niveau maximal"), niveauBox, chercher,
                 espace,
-                new Label("Demande libre"), demande, interpreter, sourceInterpretation);
-        sourceInterpretation.getStyleClass().add("source");
-        secondeLigne.setPadding(new Insets(6, 8, 8, 8));
+                new Label("Demande libre"), demande, interpreter);
+        secondeLigne.setPadding(new Insets(6, 8, 0, 8));
         secondeLigne.setAlignment(Pos.CENTER_LEFT);
 
-        return new VBox(creerMenu(), premiereLigne, secondeLigne);
+        sourceInterpretation.getStyleClass().add("source");
+        sourceInterpretation.setMaxWidth(Double.MAX_VALUE);
+        sourceInterpretation.setAlignment(Pos.CENTER_RIGHT);
+        HBox ligneSource = new HBox(sourceInterpretation);
+        ligneSource.setPadding(new Insets(2, 8, 8, 8));
+
+        return new VBox(creerMenu(), premiereLigne, secondeLigne, ligneSource);
     }
 
     /**
@@ -582,7 +587,6 @@ public class VueJavaFX extends Application implements Vue {
             return;
         }
         Interpretation interpretation = resultat.get();
-        sourceInterpretation.setText(interpretation.description());
         DemandeInterpretee demande = interpretation.demande();
         depart = domaine.indexPoint(demande.depart());
         arrivee = demande.arrivee() == null ? -1 : domaine.indexPoint(demande.arrivee());
@@ -1005,6 +1009,16 @@ public class VueJavaFX extends Application implements Vue {
                 : goulot.stream().map(Remontee::nom).collect(Collectors.joining(", "));
         synthese.setText("Flot maximum : " + flotMax + " skieurs/h, goulot : "
                 + goulotTexte + ", " + nonServis + " skieurs/h non servis");
+    }
+
+    /**
+     * Affiche la source de l'interprétation à côté du bouton.
+     *
+     * @param description description reçue du contrôleur
+     */
+    @Override
+    public void afficherSourceInterpretation(String description) {
+        sourceInterpretation.setText(description);
     }
 
     /**

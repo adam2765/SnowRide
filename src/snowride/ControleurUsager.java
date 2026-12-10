@@ -152,9 +152,15 @@ public final class ControleurUsager {
      * @return l'interprétation complète, ou vide en cas d'erreur
      */
     public Optional<Interpretation> interpreterDemandeDetaillee(String texte) {
+        long debut = System.nanoTime();
         try {
-            return Optional.of(interpreteur.interpreterAvecDetails(texte, domaine));
+            Interpretation interpretation = interpreteur.interpreterAvecDetails(texte, domaine);
+            vue.afficherSourceInterpretation(interpretation.description());
+            return Optional.of(interpretation);
         } catch (InterpretationException e) {
+            double duree = (System.nanoTime() - debut) / 1_000_000_000.0;
+            vue.afficherSourceInterpretation(Interpretation.description(
+                    interpreteur.source(), interpreteur.modele(), duree));
             vue.afficherErreur(e.getMessage());
             return Optional.empty();
         }
