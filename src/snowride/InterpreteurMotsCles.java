@@ -53,8 +53,14 @@ public final class InterpreteurMotsCles implements InterpreteurRequete {
         Critere critere = normalise.contains("distance") ? Critere.DISTANCE : Critere.DUREE;
 
         if (parcours) {
-            if (points.isEmpty() || duree == null || duree <= 0) {
-                throw new InterpretationException(InterpretationException.MESSAGE_REJET);
+            if (points.isEmpty()) {
+                throw InterpretationException.rejet("point de départ manquant");
+            }
+            if (duree == null) {
+                throw InterpretationException.rejet("durée manquante");
+            }
+            if (duree <= 0) {
+                throw InterpretationException.rejet("durée invalide");
             }
             DemandeInterpretee demande = new DemandeInterpretee(TypeDemande.PARCOURS,
                     points.get(0).id(), null, critere, niveau, duree, true);
@@ -62,8 +68,11 @@ public final class InterpreteurMotsCles implements InterpreteurRequete {
             return demande;
         }
 
+        if (points.isEmpty()) {
+            throw InterpretationException.rejet("point de départ manquant");
+        }
         if (points.size() < 2) {
-            throw new InterpretationException(InterpretationException.MESSAGE_REJET);
+            throw InterpretationException.rejet("arrivée manquante");
         }
         DemandeInterpretee demande = new DemandeInterpretee(TypeDemande.ITINERAIRE,
                 points.get(0).id(), points.get(1).id(), critere, niveau, null, false);
@@ -110,6 +119,9 @@ public final class InterpreteurMotsCles implements InterpreteurRequete {
     private Niveau niveau(String texteNormalise) {
         if (texteNormalise.contains("pas de noire") || texteNormalise.contains("sans noire")) {
             return Niveau.ROUGE;
+        }
+        if (texteNormalise.contains("debutant") || texteNormalise.contains("débutant")) {
+            return Niveau.BLEU;
         }
         if (texteNormalise.contains("au plus rouge") || texteNormalise.contains("niveau rouge")) {
             return Niveau.ROUGE;

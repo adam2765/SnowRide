@@ -85,24 +85,44 @@ public final class InterpreteurLLM implements InterpreteurRequete {
             Thread.currentThread().interrupt();
             throw new InterpretationException(InterpretationException.MESSAGE_INDISPONIBLE);
         } catch (IllegalArgumentException e) {
-            throw new InterpretationException(InterpretationException.MESSAGE_REJET);
+            throw InterpretationException.rejet("réponse sans contenu");
         }
 
         Map<String, Object> objet;
         try {
             objet = JsonPlat.parserObjet(contenu);
         } catch (IllegalArgumentException e) {
-            throw new InterpretationException(InterpretationException.MESSAGE_REJET);
+            throw InterpretationException.rejet("JSON invalide");
         }
 
         DemandeInterpretee demande;
         try {
             demande = convertir(objet);
         } catch (IllegalArgumentException e) {
-            throw new InterpretationException(InterpretationException.MESSAGE_REJET);
+            throw InterpretationException.rejet("champ invalide");
         }
         demande.valider(domaine);
         return demande;
+    }
+
+    /**
+     * Indique que l'interprétation vient du LLM.
+     *
+     * @return « LLM »
+     */
+    @Override
+    public String source() {
+        return "LLM";
+    }
+
+    /**
+     * Retourne le modèle utilisé.
+     *
+     * @return le nom du modèle
+     */
+    @Override
+    public String modele() {
+        return modele;
     }
 
     /**
@@ -164,6 +184,7 @@ public final class InterpreteurLLM implements InterpreteurRequete {
         prompt.append("type (ITINERAIRE ou PARCOURS), depart (id), arrivee (id ou null), ");
         prompt.append("critere (DUREE ou DISTANCE), niveauMax (VERT, BLEU, ROUGE, NOIR ou null), ");
         prompt.append("dureeMax (entier ou null), retour (true ou false).\n");
+        prompt.append("Déduis le niveau : « débutant » → BLEU, « pas de noire » → ROUGE. ");
         prompt.append("Pour un parcours, arrivee vaut null et dureeMax est positive. ");
         prompt.append("Pour un itinéraire, arrivee est un id et dureeMax vaut null.");
         return prompt.toString();
@@ -178,46 +199,75 @@ public final class InterpreteurLLM implements InterpreteurRequete {
      */
     private DemandeInterpretee convertir(Map<String, Object> objet)
             throws InterpretationException {
+        Object typeValeur = objet.get("type");
+        if (!(typeValeur instanceof String typeTexte) || typeTexte.isBlank()) {
+            throw InterpretationException.rejet("type manquant ou invalide");
+        }
         TypeDemande type;
         try {
-            String typeTexte = texte(objet.get("type"));
             type = TypeDemande.valueOf(typeTexte.toUpperCase(Locale.ROOT));
-        } catch (RuntimeException e) {
-            throw new InterpretationException(InterpretationException.MESSAGE_REJET);
-        }
-        String depart = texte(objet.get("depart"));
-        String arrivee = texte(objet.get("arrivee"));
-        if (arrivee != null && arrivee.isBlank()) {
-            arrivee = null;
+        } catch (IllegalArgumentException e) {
+            throw InterpretationException.rejet("type invalide : " + typeTexte);
         }
 
+        Object departValeur = objet.get("depart");
+        if (!(departValeur instanceof String depart) || depart.isBlank()) {
+            throw InterpretationException.rejet("départ manquant");
+        }
+        String arrivee = arrivee(objet.get("arrivee"));
+
+        Object critereValeur = objet.get("critere");
+        if (!(critereValeur instanceof String critereTexte) || critereTexte.isBlank()) {
+            throw InterpretationException.rejet("critère manquant");
+        }
         Critere critere;
         try {
-            String critereTexte = texte(objet.get("critere"));
-            critere = critereTexte == null
-                    ? Critere.DUREE
-                    : Critere.valueOf(critereTexte.toUpperCase(Locale.ROOT));
-        } catch (RuntimeException e) {
-            throw new InterpretationException(InterpretationException.MESSAGE_REJET);
+            critere = Critere.valueOf(critereTexte.toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            throw InterpretationException.rejet("critère invalide : " + critereTexte);
         }
 
         Niveau niveau = null;
-        String niveauTexte = texte(objet.get("niveauMax"));
-        if (niveauTexte != null && !niveauTexte.isBlank()) {
+        Object niveauValeur = objet.get("niveauMax");
+        if (niveauValeur instanceof String niveauTexte && !niveauTexte.isBlank()) {
             try {
                 niveau = Niveau.valueOf(niveauTexte.toUpperCase(Locale.ROOT));
             } catch (IllegalArgumentException e) {
-                throw new InterpretationException(InterpretationException.MESSAGE_REJET);
+                throw InterpretationException.rejet("niveau invalide : " + niveauTexte);
             }
+        } else if (niveauValeur != null) {
+            throw InterpretationException.rejet("niveau invalide");
         }
 
-        Integer dureeMax = entier(objet.get("dureeMax"));
+        Integer dureeMax;
+        try {
+            dureeMax = entier(objet.get("dureeMax"));
+        } catch (IllegalArgumentException e) {
+            throw InterpretationException.rejet("durée invalide");
+        }
         boolean retour = objet.get("retour") instanceof Boolean valeur && valeur;
         try {
             return new DemandeInterpretee(type, depart, arrivee, critere, niveau, dureeMax, retour);
-        } catch (RuntimeException e) {
-            throw new InterpretationException(InterpretationException.MESSAGE_REJET);
+        } catch (IllegalArgumentException e) {
+            throw InterpretationException.rejet("départ manquant");
         }
+    }
+
+    /**
+     * Lit une arrivée optionnelle.
+     *
+     * @param valeur valeur JSON
+     * @return l'identifiant, ou {@code null}
+     * @throws InterpretationException si la valeur n'est pas un texte
+     */
+    private String arrivee(Object valeur) throws InterpretationException {
+        if (valeur == null) {
+            return null;
+        }
+        if (valeur instanceof String texte) {
+            return texte.isBlank() ? null : texte;
+        }
+        throw InterpretationException.rejet("arrivée invalide");
     }
 
     /**

@@ -39,21 +39,27 @@ public record DemandeInterpretee(TypeDemande type, String depart, String arrivee
      */
     public void valider(Domaine domaine) throws InterpretationException {
         if (domaine.indexPoint(depart) < 0) {
-            throw new InterpretationException(InterpretationException.MESSAGE_REJET);
+            throw InterpretationException.rejet("point inconnu : " + depart);
         }
         if (type == TypeDemande.ITINERAIRE) {
-            if (arrivee == null || arrivee.isBlank() || domaine.indexPoint(arrivee) < 0) {
-                throw new InterpretationException(InterpretationException.MESSAGE_REJET);
+            if (arrivee == null || arrivee.isBlank()) {
+                throw InterpretationException.rejet("arrivée manquante");
+            }
+            if (domaine.indexPoint(arrivee) < 0) {
+                throw InterpretationException.rejet("point inconnu : " + arrivee);
             }
             if (dureeMax != null) {
-                throw new InterpretationException(InterpretationException.MESSAGE_REJET);
+                throw InterpretationException.rejet("durée incohérente pour un itinéraire");
             }
         } else {
             if (arrivee != null && !arrivee.isBlank()) {
-                throw new InterpretationException(InterpretationException.MESSAGE_REJET);
+                throw InterpretationException.rejet("arrivée incohérente pour un parcours");
             }
-            if (dureeMax == null || dureeMax <= 0) {
-                throw new InterpretationException(InterpretationException.MESSAGE_REJET);
+            if (dureeMax == null) {
+                throw InterpretationException.rejet("durée manquante");
+            }
+            if (dureeMax <= 0) {
+                throw InterpretationException.rejet("durée invalide");
             }
         }
     }

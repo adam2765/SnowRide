@@ -216,6 +216,8 @@ Variables d'environnement :
 
 Les valeurs par défaut visent OpenRouter. Tout fournisseur compatible OpenAI (OpenRouter,
 DeepSeek, Google, OpenAI) fonctionne en changeant `SNOWRIDE_API_URL` et `SNOWRIDE_MODEL`.
+Après une demande libre, l'interface affiche la source de l'interprétation et reporte le niveau
+maximal reconnu dans le menu « Niveau maximal ».
 
 Sans clé, le repli local `InterpreteurMotsCles` fonctionne hors ligne (noms de points,
 « pas de noire », « au plus rouge/bleu/vert », « distance », « boucle de N min », « retour »).
@@ -328,12 +330,12 @@ Le répertoire de travail doit rester la racine du projet pour que `donnees/` so
 
 ## Tests
 
-**50 tests JUnit 5** dans `tests/snowride/`, répartis en familles :
+**54 tests JUnit 5** dans `tests/snowride/`, répartis en familles :
 
 - algorithmes de graphe : `PlusCourtCheminTest`, `AccessibiliteTest`, `FlotMaxTest`, `ParcoursGlisseTest` ;
 - capacité et scénarios : `ChargeurAffluenceTest`, `AnalyseSaturationTest`, `StrategieCapaciteTest` ;
 - architecture MVC : `MvcTest` (I-01, M-02, F-02) ;
-- extension E2 : `InterpreteurLLMTest` (serveur local, 6 tests) et `InterpreteurMotsClesTest` (2 tests) ;
+- extension E2 : `InterpreteurLLMTest` (serveur local, 8 tests) et `InterpreteurMotsClesTest` (4 tests) ;
 - plan de tests du livrable 4 : `PlanTestsTest` (U-01, U-02, C-01, A-02, M-01, L-01, L-02, L-03, F-01) ;
 - données et robustesse : `ChargementErreursTest` (C-02, dossier `donnees/erreurs/`) et `PerformanceTest` (P-01, domaine 4).
 

@@ -25,4 +25,14 @@ public class InterpretationException extends Exception {
     public InterpretationException(String message) {
         super(message);
     }
+
+    /**
+     * Crée un rejet de critères avec une raison précise.
+     *
+     * @param raison raison du rejet (point, niveau, critère…)
+     * @return l'exception correspondante
+     */
+    public static InterpretationException rejet(String raison) {
+        return new InterpretationException(MESSAGE_REJET + " (" + raison + ")");
+    }
 }
