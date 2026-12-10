@@ -39,6 +39,14 @@ public interface Vue {
     void afficherIndicateurs(List<IndicateurRemontee> indicateurs);
 
     /**
+     * Affiche la source d'une interprétation de demande libre.
+     *
+     * @param description description de la source
+     */
+    default void afficherSourceInterpretation(String description) {
+    }
+
+    /**
      * Affiche un message d'erreur ou d'information.
      *
      * @param message message à afficher

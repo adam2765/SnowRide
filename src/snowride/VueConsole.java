@@ -141,10 +141,8 @@ public final class VueConsole implements Vue {
      */
     private void demandeLibre() {
         String texte = lire("Votre demande : ");
-        usager.interpreterDemandeDetaillee(texte).ifPresent(interpretation -> {
-            System.out.println(interpretation.description());
-            usager.executerDemande(interpretation.demande());
-        });
+        usager.interpreterDemandeDetaillee(texte)
+                .ifPresent(interpretation -> usager.executerDemande(interpretation.demande()));
     }
 
     /**
@@ -276,6 +274,16 @@ public final class VueConsole implements Vue {
                     Math.round(indicateur.taux() * 100),
                     indicateur.statut());
         }
+    }
+
+    /**
+     * Affiche la source d'une interprétation.
+     *
+     * @param description description de la source
+     */
+    @Override
+    public void afficherSourceInterpretation(String description) {
+        System.out.println(description);
     }
 
     /**

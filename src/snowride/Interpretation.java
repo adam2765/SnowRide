@@ -19,6 +19,18 @@ public record Interpretation(DemandeInterpretee demande, String source, String m
      * @return « interprété par LLM (modèle X, N s) » ou « interprété par mots-clés (repli) »
      */
     public String description() {
+        return description(source, modele, dureeSecondes);
+    }
+
+    /**
+     * Décrit une provenance d'interprétation sans demande associée.
+     *
+     * @param source        source de l'interprétation
+     * @param modele        modèle utilisé
+     * @param dureeSecondes durée en secondes
+     * @return la description lisible
+     */
+    public static String description(String source, String modele, double dureeSecondes) {
         if ("LLM".equals(source)) {
             return "interprété par LLM (" + modele + ", "
                     + String.format(Locale.ROOT, "%.1f", dureeSecondes) + " s)";

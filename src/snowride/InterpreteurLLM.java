@@ -185,6 +185,8 @@ public final class InterpreteurLLM implements InterpreteurRequete {
         prompt.append("critere (DUREE ou DISTANCE), niveauMax (VERT, BLEU, ROUGE, NOIR ou null), ");
         prompt.append("dureeMax (entier ou null), retour (true ou false).\n");
         prompt.append("Déduis le niveau : « débutant » → BLEU, « pas de noire » → ROUGE. ");
+        prompt.append("N'invente aucun point : si un lieu demandé n'est pas exactement dans la liste, ");
+        prompt.append("mets son texte tel quel dans arrivee ou depart, sans le remplacer par un point proche. ");
         prompt.append("Pour un parcours, arrivee vaut null et dureeMax est positive. ");
         prompt.append("Pour un itinéraire, arrivee est un id et dureeMax vaut null.");
         return prompt.toString();

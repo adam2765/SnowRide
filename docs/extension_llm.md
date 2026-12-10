@@ -13,3 +13,10 @@
 11. Valeurs par défaut : OpenRouter (`https://openrouter.ai/api/v1/chat/completions`) et le modèle `anthropic/claude-haiku-5.5` ; tout fournisseur compatible OpenAI (OpenRouter, DeepSeek, Google, OpenAI) fonctionne en changeant `SNOWRIDE_API_URL` et `SNOWRIDE_MODEL`.
 12. La source est affichée : « interprété par LLM (modèle X, N s) » ou « interprété par mots-clés (repli) ».
 13. Le niveau maximal renvoyé (ex. « débutant » → BLEU) est reporté dans le menu Niveau maximal.
+14. Le LLM ne remplace pas un lieu inconnu par un point proche : un lieu absent de la liste est rejeté avec sa raison (« point inconnu : restaurant »).
+
+## Captures d'écran (OpenRouter, `anthropic/claude-haiku-5.5`)
+
+- [e2_llm_reussi.png](captures/e2_llm_reussi.png) : « débutant » du Front de neige au Refuge, source LLM, niveau BLEU, 14 min.
+- [e2_llm_rejet.png](captures/e2_llm_rejet.png) : « au restaurant » rejeté, raison « point inconnu : restaurant ».
+- [e2_llm_col_front.png](captures/e2_llm_col_front.png) : Col vers Front de neige sans noire, source LLM, niveau ROUGE, 8 min.
