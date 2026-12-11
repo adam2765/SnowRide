@@ -99,6 +99,6 @@ public final class PlusCourtChemin {
             arcs.add(0, arc);
             point = arc.origine();
         }
-        return Optional.of(new Itineraire(arcs, distance[arrivee]));
+        return Optional.of(new Itineraire(arcs, distance[arrivee], critere));
     }
 }

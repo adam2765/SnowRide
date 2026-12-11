@@ -17,6 +17,8 @@ Les classes de l'extension sont dans le paquet `snowride.llm` ; le contrôleur e
 12. La source est affichée : « interprété par LLM (modèle X, N s) » ou « interprété par mots-clés (repli) ».
 13. Le niveau maximal renvoyé (ex. « débutant » → BLEU) est reporté dans le menu Niveau maximal.
 14. Le LLM ne remplace pas un lieu inconnu par un point proche : un lieu absent de la liste est rejeté avec sa raison (« point inconnu : restaurant »).
+15. Le critère est `DUREE` par défaut ; `DISTANCE` n'est choisi que si la demande parle explicitement de distance ou de kilomètres.
+16. Les coûts sont affichés avec l'unité du critère : « min » pour `DUREE`, « m » pour `DISTANCE`.
 
 ## Captures d'écran (OpenRouter, `anthropic/claude-haiku-5.5`)
 

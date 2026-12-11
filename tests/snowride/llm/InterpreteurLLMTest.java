@@ -2,6 +2,7 @@ package snowride.llm;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -28,6 +29,7 @@ class InterpreteurLLMTest {
 
     private HttpServer serveur;
     private String url;
+    private String dernierCorps;
 
     @BeforeEach
     void demarrerServeur() throws IOException {
@@ -64,6 +66,20 @@ class InterpreteurLLMTest {
         assertEquals("modele-test", interpretation.modele());
         assertTrue(interpretation.description().startsWith("interprété par LLM"));
         assertTrue(interpretation.dureeSecondes() >= 0);
+    }
+
+    @Test
+    @DisplayName("Prompt : DUREE par défaut, DISTANCE seulement sur demande explicite")
+    void promptCritere() throws Exception {
+        repondre("{\"type\":\"ITINERAIRE\",\"depart\":\"C\",\"arrivee\":\"F\","
+                + "\"critere\":\"DUREE\",\"niveauMax\":null,\"dureeMax\":null,\"retour\":false}");
+
+        interpreteur("cle-test").interpreter("du Col au Front de neige", domaineCol());
+
+        assertNotNull(dernierCorps);
+        assertTrue(dernierCorps.contains("DUREE par"));
+        assertTrue(dernierCorps.contains("DISTANCE seulement"));
+        assertTrue(dernierCorps.contains("distance ou de kilom"));
     }
 
     @Test
@@ -164,6 +180,7 @@ class InterpreteurLLMTest {
         String enveloppe = "{\"choices\":[{\"message\":{\"content\":"
                 + JsonPlat.chaine(contenu) + "}}]}";
         serveur.createContext("/chat/completions", echange -> {
+            dernierCorps = new String(echange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
             byte[] corps = enveloppe.getBytes(StandardCharsets.UTF_8);
             echange.getResponseHeaders().add("Content-Type", "application/json");
             echange.sendResponseHeaders(200, corps.length);

@@ -706,16 +706,6 @@ public class VueJavaFX extends Application implements Vue {
     }
 
     /**
-     * Calcule la durée totale d'un itinéraire.
-     *
-     * @param arcs arcs du parcours
-     * @return la somme des durées
-     */
-    private int sommeDuree(List<Arc> arcs) {
-        return arcs.stream().mapToInt(Arc::duree).sum();
-    }
-
-    /**
      * Compte les descentes d'un parcours selon la règle métier.
      *
      * @param arcs arcs du parcours
@@ -958,7 +948,7 @@ public class VueJavaFX extends Application implements Vue {
     @Override
     public void afficherItineraire(Itineraire itineraire) {
         remplirTable(itineraire.arcs());
-        total.setText("Total : " + sommeDuree(itineraire.arcs()) + " min — "
+        total.setText("Total : " + itineraire.coutAvecUnite() + " — "
                 + compterDescentes(itineraire.arcs()) + " descente(s)");
         planUsager.setTrajet(itineraire);
         planGestionnaire.setTrajet(itineraire);
@@ -972,9 +962,9 @@ public class VueJavaFX extends Application implements Vue {
     @Override
     public void afficherItineraire(ParcoursGlisse.Resultat resultat) {
         remplirTable(resultat.arcs());
-        total.setText("Total : " + resultat.duree() + " min — "
+        Itineraire itineraire = new Itineraire(resultat.arcs(), resultat.duree(), Critere.DUREE);
+        total.setText("Total : " + itineraire.coutAvecUnite() + " — "
                 + resultat.descentes() + " descente(s)");
-        Itineraire itineraire = new Itineraire(resultat.arcs(), resultat.duree());
         planUsager.setTrajet(itineraire);
         planGestionnaire.setTrajet(itineraire);
     }

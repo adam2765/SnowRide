@@ -26,4 +26,16 @@ public enum Critere {
             case DISTANCE -> a.distance();
         };
     }
+
+    /**
+     * Retourne l'unité du coût pour ce critère.
+     *
+     * @return {@code "min"} pour la durée, {@code "m"} pour la distance
+     */
+    public String unite() {
+        return switch (this) {
+            case DUREE -> "min";
+            case DISTANCE -> "m";
+        };
+    }
 }
