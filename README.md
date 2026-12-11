@@ -46,6 +46,10 @@ SnowRide/
 └── outils/     Scripts annexes (validation des données)
 ```
 
+Le code est réparti en sous-paquets : `snowride.modele`, `snowride.donnees`,
+`snowride.algorithmes`, `snowride.controleur`, `snowride.vue` et `snowride.llm` ;
+`snowride.Main` reste à la racine du paquet.
+
 ### Jeux de données (`donnees/`)
 
 | Fichier | Description |
@@ -196,10 +200,13 @@ maximal et le nombre de remontées saturées.
 
 ## Architecture MVC
 
-- **Modèle** : `Domaine` et ses classes (`Point`, `Arc`, `Piste`, `Remontee`) ; les algorithmes ne dépendent d'aucune vue.
-- **Vue** : interface `Vue`, implémentée par `VueJavaFX` et `VueConsole`.
-- **Contrôleurs** : `ControleurUsager` (itinéraire, parcours de glisse) et `ControleurGestionnaire` (fermetures, conséquences, saturation, stratégies).
-- **Lancement** : `Main` démarre la console ; la fenêtre JavaFX passe par les mêmes contrôleurs.
+- **Modèle** (`snowride.modele`) : `Domaine` et ses classes (`Point`, `Arc`, `Piste`, `Remontee`) ; il ne dépend d'aucun autre paquet.
+- **Données** (`snowride.donnees`) : `ChargeurDomaine`, `ChargeurAffluence` et `FormatDomaineException`.
+- **Algorithmes** (`snowride.algorithmes`) : plus court chemin, accessibilité, parcours de glisse, flot maximal, saturation et stratégies.
+- **Vue** : interface `snowride.controleur.Vue`, implémentée par `snowride.vue.VueJavaFX` et `snowride.vue.VueConsole`.
+- **Contrôleurs** (`snowride.controleur`) : `ControleurUsager` (itinéraire, parcours de glisse) et `ControleurGestionnaire` (fermetures, conséquences, saturation, stratégies).
+- **LLM** (`snowride.llm`) : interprétation des demandes libres et repli par mots-clés.
+- **Lancement** : `snowride.Main` démarre la console ; la fenêtre JavaFX passe par les mêmes contrôleurs.
 
 ## Extension E2 : demande en langage naturel
 
@@ -269,8 +276,8 @@ Les archives des rendus disponibles sont dans [`docs/rendus/`](docs/rendus/).
 
 ```
 SnowRide/
-├── src/       code Java (package snowride)
-├── tests/     tests JUnit 5 (package snowride)
+├── src/       code Java (sous-paquets de snowride)
+├── tests/     tests JUnit 5 (sous-paquets de snowride)
 ├── donnees/   domaines et scénarios d'affluence
 ├── docs/      livrables PDF, archives ZIP et captures
 └── outils/    valider.py (contrôle du format des domaines)
@@ -291,7 +298,7 @@ java -cp out snowride.Main donnees/domaine1_col.txt
 Lancement de l'interface JavaFX :
 
 ```powershell
-java --module-path "C:\Users\adamf\javafx-sdk-25\lib" --add-modules javafx.controls --enable-native-access=javafx.graphics -cp out snowride.VueJavaFX
+java --module-path "C:\Users\adamf\javafx-sdk-25\lib" --add-modules javafx.controls --enable-native-access=javafx.graphics -cp out snowride.vue.VueJavaFX
 ```
 
 Tests (54 attendus, JUnit 5 autonome) :
@@ -318,8 +325,9 @@ Vérifier l'installation avec `java -version` et `javac -version` (version 25 at
 
 ## Compilation et exécution
 
-Voir les prérequis ci-dessus. Le code source est dans le package `snowride`
-(`src/snowride/`).
+Voir les prérequis ci-dessus. Le code source est dans `src/snowride/`, réparti entre les
+paquets `modele`, `donnees`, `algorithmes`, `controleur`, `vue` et `llm` ; `snowride.Main`
+reste à la racine.
 
 ```bash
 javac --module-path "/chemin/vers/javafx-sdk-25/lib" --add-modules javafx.controls -encoding UTF-8 -d out $(find src -name "*.java")
@@ -355,7 +363,7 @@ L'interface nécessite le SDK JavaFX 25 en plus du JDK. Depuis la racine du proj
 
 ```powershell
 javac --module-path "C:\Users\adamf\javafx-sdk-25\lib" --add-modules javafx.controls -encoding UTF-8 -d out (Get-ChildItem -Recurse src -Filter *.java).FullName
-java --module-path "C:\Users\adamf\javafx-sdk-25\lib" --add-modules javafx.controls --enable-native-access=javafx.graphics -cp out snowride.VueJavaFX
+java --module-path "C:\Users\adamf\javafx-sdk-25\lib" --add-modules javafx.controls --enable-native-access=javafx.graphics -cp out snowride.vue.VueJavaFX
 ```
 
 Le répertoire de travail doit rester la racine du projet pour que `donnees/` soit trouvé.
@@ -370,7 +378,8 @@ Le répertoire de travail doit rester la racine du projet pour que `donnees/` so
 
 ## Tests
 
-**54 tests JUnit 5** dans `tests/snowride/`, répartis en familles :
+**54 tests JUnit 5** dans `tests/snowride/` (sous-paquets `algorithmes`, `donnees`, `llm` et
+`controleur`), répartis en familles :
 
 - algorithmes de graphe : `PlusCourtCheminTest`, `AccessibiliteTest`, `FlotMaxTest`, `ParcoursGlisseTest` ;
 - capacité et scénarios : `ChargeurAffluenceTest`, `AnalyseSaturationTest`, `StrategieCapaciteTest` ;
@@ -384,7 +393,7 @@ Les résultats détaillés des 25 cas du plan sont dans [`docs/resultats_tests.m
 Après compilation du code, avec la console JUnit 5 autonome :
 
 ```bash
-javac -encoding UTF-8 -cp "out:junit-platform-console-standalone.jar" -d out/test tests/snowride/*.java
+javac -encoding UTF-8 -cp "out:junit-platform-console-standalone.jar" -d out/test $(find tests -name "*.java")
 java -jar junit-platform-console-standalone.jar --class-path "out:out/test" --select-package snowride
 ```
 

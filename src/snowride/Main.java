@@ -2,6 +2,11 @@ package snowride;
 
 import java.nio.file.Path;
 
+import snowride.donnees.ChargeurDomaine;
+import snowride.donnees.FormatDomaineException;
+import snowride.modele.Domaine;
+import snowride.vue.VueConsole;
+
 /**
  * Point d'entrée console de SnowRide.
  *
