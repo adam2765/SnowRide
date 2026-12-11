@@ -3,8 +3,8 @@
 Exécution du **7 décembre 2026** avec `junit-platform-console-standalone` (JUnit 5), depuis la
 racine du projet : **56 tests exécutés, 56 réussis, 0 échec**. Deux tests supplémentaires couvrent
 l'unité d'affichage (« m » pour DISTANCE) et le prompt LLM (DUREE par défaut). Les tests sont rangés par paquet
-dans `tests/snowride/algorithmes`, `tests/snowride/donnees`, `tests/snowride/llm` et
-`tests/snowride/controleur`.
+dans `tests/snowride/algorithmes`, `tests/snowride/donnees`, `tests/snowride/llm`,
+`tests/snowride/controleur` et `tests/snowride/vue`.
 
 Les cas marqués « manuel » ont été vérifiés en console le même jour. Un OK n'est inscrit que si
 le test JUnit a réellement tourné vert ou si la vérification manuelle a été effectuée.
