@@ -1,5 +1,8 @@
 # Extension E2 — demande en langage naturel
 
+Les classes de l'extension sont dans le paquet `snowride.llm` ; le contrôleur est dans
+`snowride.controleur`.
+
 1. L'usager saisit un texte libre en console (menu usager « d ») ou dans le champ « Demande libre » de JavaFX.
 2. Le contrôleur appelle `InterpreteurLLM` si `SNOWRIDE_API_KEY` est définie, sinon le repli local `InterpreteurMotsCles`.
 3. Le prompt système contient la liste des points du domaine (id et nom) et impose un objet JSON plat.
