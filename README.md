@@ -41,8 +41,9 @@ des capacités et des flux.
 SnowRide/
 ├── src/        Code source Java du projet
 ├── donnees/    Jeux de données du domaine (format texte)
-├── docs/       Livrables et documentation
-└── tests/      Tests du projet
+├── docs/       Livrables, archives et documentation
+├── tests/      Tests JUnit 5 et ressources de test
+└── outils/     Scripts annexes (validation des données)
 ```
 
 ### Jeux de données (`donnees/`)
@@ -84,17 +85,17 @@ distance et durée strictement positives, pas de boucle sur un tronçon, tronço
 
 ## Validation des données
 
-Le script `tests/valider.py` vérifie qu'un fichier de domaine respecte le format et les règles
+Le script `outils/valider.py` vérifie qu'un fichier de domaine respecte le format et les règles
 ci-dessus. Il s'exécute avec Python 3 (commande `py` sous Windows) :
 
 ```bash
-py tests/valider.py donnees/domaine1_col.txt
+py outils/valider.py donnees/domaine1_col.txt
 ```
 
 Plusieurs fichiers peuvent être passés en argument :
 
 ```bash
-py tests/valider.py donnees/domaine1_col.txt donnees/domaine2_vallees.txt donnees/invalide_exemple.txt
+py outils/valider.py donnees/domaine1_col.txt donnees/domaine2_vallees.txt donnees/invalide_exemple.txt
 ```
 
 Pour chaque fichier, le validateur affiche une ligne de synthèse avec le nombre de points,
@@ -264,6 +265,45 @@ La documentation est organisée par rendu dans `docs/` (`rendu1/`, `rendu2/`, `r
 
 Les archives des rendus disponibles sont dans [`docs/rendus/`](docs/rendus/).
 
+## Pour les correcteurs
+
+```
+SnowRide/
+├── src/       code Java (package snowride)
+├── tests/     tests JUnit 5 (package snowride)
+├── donnees/   domaines et scénarios d'affluence
+├── docs/      livrables PDF, archives ZIP et captures
+└── outils/    valider.py (contrôle du format des domaines)
+```
+
+Compilation de toute la source, depuis la racine (SDK JavaFX 25 requis) :
+
+```powershell
+javac --module-path "C:\Users\adamf\javafx-sdk-25\lib" --add-modules javafx.controls -encoding UTF-8 -d out (Get-ChildItem -Recurse src -Filter *.java).FullName
+```
+
+Lancement de la console :
+
+```powershell
+java -cp out snowride.Main donnees/domaine1_col.txt
+```
+
+Lancement de l'interface JavaFX :
+
+```powershell
+java --module-path "C:\Users\adamf\javafx-sdk-25\lib" --add-modules javafx.controls --enable-native-access=javafx.graphics -cp out snowride.VueJavaFX
+```
+
+Tests (54 attendus, JUnit 5 autonome) :
+
+```powershell
+javac -encoding UTF-8 -cp "out;junit-platform-console-standalone.jar" -d out/test (Get-ChildItem -Recurse tests -Filter *.java).FullName
+java -jar junit-platform-console-standalone.jar --class-path "out;out/test" --select-package snowride
+```
+
+Livrables : PDF dans `docs/rendu1/` à `docs/rendu4/` et `docs/rendu_final/`, archives ZIP
+dans [`docs/rendus/`](docs/rendus/).
+
 ## Prérequis
 
 | Outil | Version | Utilisation |
@@ -271,7 +311,7 @@ Les archives des rendus disponibles sont dans [`docs/rendus/`](docs/rendus/).
 | JDK | 25 ou supérieur ([jdk.java.net](https://jdk.java.net/25/) ou [Adoptium](https://adoptium.net/)) | compilation et exécution |
 | JUnit 5 | `junit-platform-console-standalone` ([Maven Central](https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/)) | tests unitaires, jar à placer à la racine du projet |
 | JavaFX SDK | 25, distinct du JDK ([gluonhq.com/products/javafx](https://gluonhq.com/products/javafx/)) | interface graphique uniquement |
-| Python 3 | 3.8 ou supérieur | script `tests/valider.py` uniquement (aucun paquet à installer) |
+| Python 3 | 3.8 ou supérieur | script `outils/valider.py` uniquement (aucun paquet à installer) |
 
 Le projet n'a aucune autre dépendance : pas de Maven ni de Gradle, tout se compile avec `javac`.
 Vérifier l'installation avec `java -version` et `javac -version` (version 25 attendue).
@@ -282,14 +322,14 @@ Voir les prérequis ci-dessus. Le code source est dans le package `snowride`
 (`src/snowride/`).
 
 ```bash
-javac -encoding UTF-8 -d out $(find src -name "*.java")
+javac --module-path "/chemin/vers/javafx-sdk-25/lib" --add-modules javafx.controls -encoding UTF-8 -d out $(find src -name "*.java")
 java -cp out snowride.Main donnees/domaine1_col.txt
 ```
 
 Sous Windows (PowerShell) :
 
 ```powershell
-javac -encoding UTF-8 -d out (Get-ChildItem -Recurse src -Filter *.java).FullName
+javac --module-path "C:\Users\adamf\javafx-sdk-25\lib" --add-modules javafx.controls -encoding UTF-8 -d out (Get-ChildItem -Recurse src -Filter *.java).FullName
 java -cp out snowride.Main donnees/domaine1_col.txt
 ```
 
