@@ -2,7 +2,6 @@ package snowride.algorithmes;
 
 import snowride.modele.Arc;
 
-
 /**
  * Filtre permettant de sélectionner les arcs d'un domaine.
  *

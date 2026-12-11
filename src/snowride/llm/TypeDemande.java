@@ -1,6 +1,5 @@
 package snowride.llm;
 
-
 /**
  * Type de demande interprétée : itinéraire ou parcours de glisse.
  */
