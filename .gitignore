@@ -8,5 +8,9 @@ out/
 
 # Divers
 *.log
+*.jar
 .DS_Store
 Thumbs.db
+
+# Vérifications locales
+docs/captures/verif_*/
