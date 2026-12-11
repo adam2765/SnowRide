@@ -301,7 +301,7 @@ Lancement de l'interface JavaFX :
 java --module-path "C:\Users\adamf\javafx-sdk-25\lib" --add-modules javafx.controls --enable-native-access=javafx.graphics -cp out snowride.vue.VueJavaFX
 ```
 
-Tests (54 attendus, JUnit 5 autonome) :
+Tests (56 attendus, JUnit 5 autonome) :
 
 ```powershell
 javac -encoding UTF-8 -cp "out;junit-platform-console-standalone.jar" -d out/test (Get-ChildItem -Recurse tests -Filter *.java).FullName
@@ -378,13 +378,14 @@ Le répertoire de travail doit rester la racine du projet pour que `donnees/` so
 
 ## Tests
 
-**54 tests JUnit 5** dans `tests/snowride/` (sous-paquets `algorithmes`, `donnees`, `llm` et
-`controleur`), répartis en familles :
+**56 tests JUnit 5** dans `tests/snowride/` (sous-paquets `algorithmes`, `donnees`, `llm`,
+`controleur` et `vue`), répartis en familles :
 
 - algorithmes de graphe : `PlusCourtCheminTest`, `AccessibiliteTest`, `FlotMaxTest`, `ParcoursGlisseTest` ;
 - capacité et scénarios : `ChargeurAffluenceTest`, `AnalyseSaturationTest`, `StrategieCapaciteTest` ;
 - architecture MVC : `MvcTest` (I-01, M-02, F-02) ;
-- extension E2 : `InterpreteurLLMTest` (serveur local, 8 tests) et `InterpreteurMotsClesTest` (4 tests) ;
+- extension E2 : `InterpreteurLLMTest` (serveur local, 9 tests) et `InterpreteurMotsClesTest` (4 tests) ;
+- affichage : `VueConsoleTest` (unité « m » pour le critère DISTANCE) ;
 - plan de tests du livrable 4 : `PlanTestsTest` (U-01, U-02, C-01, A-02, M-01, L-01, L-02, L-03, F-01) ;
 - données et robustesse : `ChargementErreursTest` (C-02, dossier `donnees/erreurs/`) et `PerformanceTest` (P-01, domaine 4).
 

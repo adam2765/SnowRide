@@ -231,7 +231,7 @@ public final class VueConsole implements Vue {
      */
     @Override
     public void afficherItineraire(Itineraire itineraire) {
-        System.out.println("Itinéraire (" + itineraire.cout() + " min) :");
+        System.out.println("Itinéraire (" + itineraire.coutAvecUnite() + ") :");
         int numero = 1;
         for (Arc arc : itineraire.arcs()) {
             System.out.println("  " + numero++ + ". " + libelle(arc) + " : "

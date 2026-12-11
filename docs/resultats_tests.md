@@ -1,7 +1,8 @@
 ﻿# Résultats des tests — SnowRide
 
 Exécution du **7 décembre 2026** avec `junit-platform-console-standalone` (JUnit 5), depuis la
-racine du projet : **54 tests exécutés, 54 réussis, 0 échec**. Les tests sont rangés par paquet
+racine du projet : **56 tests exécutés, 56 réussis, 0 échec**. Deux tests supplémentaires couvrent
+l'unité d'affichage (« m » pour DISTANCE) et le prompt LLM (DUREE par défaut). Les tests sont rangés par paquet
 dans `tests/snowride/algorithmes`, `tests/snowride/donnees`, `tests/snowride/llm` et
 `tests/snowride/controleur`.
 

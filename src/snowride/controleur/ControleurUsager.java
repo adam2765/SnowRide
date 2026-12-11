@@ -277,7 +277,7 @@ public final class ControleurUsager {
             arcs.addAll(retour.get().arcs());
             int cout = critere.poids(premier) + retour.get().cout();
             if (meilleure == null || cout < meilleure.cout()) {
-                meilleure = new Itineraire(arcs, cout);
+                meilleure = new Itineraire(arcs, cout, critere);
             }
         }
         return Optional.ofNullable(meilleure);
